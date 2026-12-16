@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCO · Pantalla en Vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  body { background: var(--oscuro); color: #fff; min-height: 100vh; overflow-x: hidden; }
+  .marco { display: grid; grid-template-columns: minmax(310px, 34%) 1fr; min-height: 100vh; }
+  @media (max-width: 860px) { .marco { grid-template-columns: 1fr; } }
+
+  /* lateral blanco GCO Equipo Corporativo */
+  .unete {
+    background: #fff; color: var(--tinta); display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; text-align: center;
+  }
+  .unete-cuerpo {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 2.5vh 2.5vw; width: 100%;
+  }
+  .unete .logo-gco.apilado { margin-bottom: 2vh; }
+  .unete h2 { font-size: clamp(1.15rem, 2vw, 1.7rem); color: var(--oscuro); margin-bottom: .2em; }
+  .unete img {
+    width: min(68%, 275px); aspect-ratio: 1; background: #fff; padding: 10px;
+    border-radius: 16px; border: 1.5px solid var(--linea); box-shadow: var(--sombra); margin: 1.4vh 0;
+  }
+  .unete .url {
+    font-family: Consolas, monospace; font-size: clamp(.95rem, 1.4vw, 1.3rem); font-weight: 700;
+    background: var(--azul-claro); color: var(--azul-osc); padding: 10px 16px; border-radius: 10px;
+    word-break: break-all; border: 1px solid #d5dbf8;
+  }
+  .banda-4 {
+    width: 100%; height: 8px;
+    background: linear-gradient(90deg, var(--azul) 0% 25%, var(--amarillo) 25% 50%, var(--lima) 50% 75%, var(--coral) 75% 100%);
+  }
+
+  /* area en vivo */
+  .vivo {
+    padding: 4.5vh 4vw; display: flex; flex-direction: column; gap: 3.5vh;
+    background:
+      radial-gradient(circle at top right, rgba(86, 107, 226, .24), transparent 50%),
+      radial-gradient(circle at bottom left, rgba(250, 99, 108, .12), transparent 45%),
+      var(--oscuro);
+  }
+  .cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .cabeza .subt {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--lima); margin-bottom: 6px;
+  }
+  .cabeza h1 { font-size: clamp(1.6rem, 2.9vw, 2.7rem); margin: 0; }
+  .contadores { display: flex; gap: 14px; }
+  .cont {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.11);
+    border-radius: 14px; padding: 12px 20px; text-align: center; min-width: 130px;
+    border-top: 3px solid var(--azul);
+  }
+  .cont:nth-child(2) { border-top-color: var(--amarillo); }
+  .cont b { display: block; font-size: clamp(1.8rem, 2.9vw, 2.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; color: #fff; }
+  .cont span { opacity: .7; font-size: .85rem; }
+  .salta { animation: salta .5s ease; }
+  @keyframes salta { 40% { transform: scale(1.22); color: var(--amarillo); } }
+
+  .foco {
+    background: linear-gradient(135deg, var(--azul) 0%, #3a4bc2 100%);
+    border-radius: 20px; padding: 3.8vh 3vw; display: flex; align-items: center; gap: 3vw;
+    box-shadow: 0 20px 50px rgba(86, 107, 226, .35); border: 1px solid rgba(255,255,255,.16);
+    position: relative; overflow: hidden;
+  }
+  .foco::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+    background: linear-gradient(90deg, var(--amarillo) 0% 33%, var(--lima) 33% 66%, var(--coral) 66% 100%);
+  }
+  .foco .txt { flex: 1; }
+  .foco small { text-transform: uppercase; letter-spacing: .14em; font-weight: 700; color: var(--lima); font-size: .82rem; }
+  .foco h2 { font-size: clamp(1.75rem, 3.3vw, 3.1rem); margin: 8px 0 4px; }
+  .foco p { font-size: 1.12rem; opacity: .9; margin: 0; }
+  .anillo { width: clamp(130px, 14vw, 190px); aspect-ratio: 1; position: relative; flex: none; }
+  .anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anillo circle { fill: none; stroke-width: 10; }
+  .anillo .fondo { stroke: rgba(255,255,255,.22); }
+  .anillo .val { stroke: var(--lima); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+  .anillo .centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .anillo .centro b { font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1; }
+  .anillo .centro span { font-size: .82rem; opacity: .9; }
+  .espera {
+    border: 1.5px dashed rgba(255,255,255,.22); border-radius: 20px; padding: 5vh 3vw;
+    text-align: center; opacity: .88; font-size: 1.25rem; background: rgba(255,255,255,.03);
+  }
+
+  .grid-proy { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .mini-proy {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .mini-proy.abierto { background: rgba(86, 107, 226, .28); border-color: rgba(181, 246, 68, .55); }
+  .mini-proy b { font-size: .95rem; }
+  .mini-proy span { opacity: .78; font-size: .84rem; white-space: nowrap; }
+
+  /* ranking */
+  .ranking {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at top center, rgba(86, 107, 226, .28), transparent 55%),
+      var(--oscuro);
+    padding: 4.5vh 6vw; overflow: auto; z-index: 5;
+  }
+  .ranking .cabeza-rank { text-align: center; margin-bottom: 4vh; }
+  .ranking h1 { font-size: clamp(2rem, 3.8vw, 3.4rem); margin: 10px 0 6px; }
+  .ranking .sub { opacity: .75; font-size: 1.1rem; }
+  .fila-rank { display: grid; grid-template-columns: 70px 1fr; gap: 16px; align-items: center; margin-bottom: 14px; opacity: 0; animation: aparece .6s forwards; }
+  .fila-rank .pos { font-size: 2.3rem; text-align: center; font-weight: 800; }
+  .fila-rank .bar {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+    position: relative; overflow: hidden; padding: 16px 20px; display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  }
+  .fila-rank .relleno {
+    position: absolute; inset: 0 auto 0 0;
+    background: linear-gradient(90deg, var(--azul), var(--coral));
+    width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); opacity: .92;
+  }
+  .fila-rank:nth-of-type(1) .relleno { background: linear-gradient(90deg, var(--azul), #7d8ef5); }
+  .fila-rank:nth-of-type(2) .relleno { background: linear-gradient(90deg, #e59d00, var(--amarillo)); }
+  .fila-rank:nth-of-type(3) .relleno { background: linear-gradient(90deg, #6db514, var(--lima)); }
+  .fila-rank .bar > :not(.relleno) { position: relative; }
+  .fila-rank .nom { font-size: clamp(1.05rem, 1.7vw, 1.55rem); font-weight: 700; }
+  .fila-rank .nom small { display: block; font-weight: 500; opacity: .82; font-size: .88rem; }
+  .fila-rank .pts { font-size: clamp(1.35rem, 2.1vw, 1.9rem); font-weight: 800; white-space: nowrap; }
+  .fila-rank .pts small { font-size: .88rem; opacity: .85; font-weight: 500; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  .pantalla-completa { position: fixed; right: 14px; bottom: 14px; z-index: 9; opacity: .4; }
+  .pantalla-completa:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="marco">
+  <aside class="unete">
+    <div class="unete-cuerpo">
+      <span class="logo-gco apilado">
+        <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
+        <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <h2>Escanea para calificar</h2>
+      <img id="qr" alt="Código QR para votar">
+      <p class="suave peq" style="margin:0 0 6px">o ingresa desde tu celular a:</p>
+      <div class="url" id="url">…</div>
+    </div>
+    <div class="banda-4"></div>
+  </aside>
+  <main class="vivo">
+    <div class="cabeza">
+      <div>
+        <div class="subt">● En vivo · GCO</div>
+        <h1 id="titulo">Exposición de Proyectos GCO</h1>
+      </div>
+      <div class="contadores">
+        <div class="cont"><b id="cPart">0</b><span>participantes</span></div>
+        <div class="cont"><b id="cVotos">0</b><span>votos</span></div>
+      </div>
+    </div>
+    <div id="foco"></div>
+    <div><h3 style="opacity:.72;font-weight:600;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase">Proyectos</h3><div class="grid-proy" id="grid"></div></div>
+  </main>
+</div>
+<section id="ranking" class="ranking oculto"></section>
+<button class="btn sec mini pantalla-completa" onclick="document.documentElement.requestFullscreen?.()">⛶ Pantalla completa</button>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let firmaRanking = "";
+
+function numero(el, v) {
+  if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove("salta"); void el.offsetWidth; el.classList.add("salta"); }
+}
+async function info() {
+  try {
+    const i = await (await fetch("/api/info")).json();
+    $("#url").textContent = i.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    $("#qr").src = "/api/qr?d=" + encodeURIComponent(i.url);
+  } catch { setTimeout(info, 3000); }
+}
+async function refrescar() {
+  let d; try { d = await (await fetch("/api/pantalla")).json(); } catch { return; }
+  $("#titulo").textContent = d.titulo; document.title = d.titulo + " · GCO";
+  numero($("#cPart"), d.participantes); numero($("#cVotos"), d.total_votos);
+
+  const abiertos = d.proyectos.filter(p => p.estado === "abierto");
+  if (abiertos.length === 1) {
+    const p = abiertos[0], tot = Math.max(d.participantes, 1), frac = Math.min(p.votos / tot, 1), C = 2 * Math.PI * 54;
+    const previo = $("#foco").dataset.id === p.id;
+    if (!previo) {
+      $("#foco").dataset.id = p.id;
+      $("#foco").innerHTML = `<div class="foco"><div class="txt"><small>● Califica ahora</small><h2>${esc(p.nombre)}</h2><p>${esc(p.equipo)}</p></div>
+        <div class="anillo"><svg viewBox="0 0 120 120"><circle class="fondo" cx="60" cy="60" r="54"/><circle class="val" cx="60" cy="60" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="centro"><b id="fVotos">0</b><span id="fDe">de 0 votaron</span></div></div></div>`;
+    }
+    requestAnimationFrame(() => {
+      $("#foco .val").style.strokeDashoffset = C * (1 - frac);
+      numero($("#fVotos"), p.votos); $("#fDe").textContent = `de ${d.participantes} votaron`;
+    });
+  } else {
+    const firma = abiertos.length ? "varios" : "nada";
+    if ($("#foco").dataset.id !== firma) {
+      $("#foco").dataset.id = firma;
+      $("#foco").innerHTML = abiertos.length
+        ? `<div class="espera">🗳️ Votación abierta para <b>${abiertos.length}</b> proyectos. ¡Ingresa y califica!</div>`
+        : `<div class="espera">⏳ Esperando la próxima exposición…<br><small style="opacity:.7">Mientras tanto, escanea el código QR y regístrate.</small></div>`;
+    }
+  }
+  $("#grid").innerHTML = d.proyectos.map(p => `<div class="mini-proy ${p.estado}"><b>${esc(p.nombre)}</b><span>${p.estado === "abierto" ? "● " : p.estado === "cerrado" ? "✓ " : ""}${p.votos} votos</span></div>`).join("")
+    || `<p style="opacity:.6">El organizador aún no agrega proyectos.</p>`;
+
+  // ranking final
+  const firma = JSON.stringify(d.ranking);
+  $("#ranking").classList.toggle("oculto", !d.mostrar_resultados);
+  if (d.mostrar_resultados && firma !== firmaRanking) {
+    firmaRanking = firma;
+    const max = d.escala, med = ["🥇", "🥈", "🥉"];
+    $("#ranking").innerHTML = `<div class="cabeza-rank">
+      <span class="logo-gco apilado claro">
+        <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
+        <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <h1>🏆 Resultados</h1><p class="sub">${esc(d.titulo)} · ${d.participantes} participantes · ${d.total_votos} votos</p></div>` +
+      (d.ranking.length ? d.ranking.map((r, i) => `<div class="fila-rank" style="animation-delay:${(d.ranking.length - i) * .35}s">
+        <div class="pos">${med[r.puesto - 1] || r.puesto}</div>
+        <div class="bar"><div class="relleno" data-w="${r.promedio / max * 100}"></div>
+        <div class="nom">${esc(r.nombre)}<small>${esc(r.equipo)}</small></div>
+        <div class="pts">${r.promedio} <small>/ ${max} · ${r.votos} votos</small></div></div></div>`).join("")
+      : `<p class="sub" style="text-align:center">Aún no hay votos.</p>`);
+    setTimeout(() => document.querySelectorAll(".relleno").forEach((el, i, all) =>
+      setTimeout(() => el.style.width = el.dataset.w + "%", (all.length - i) * 350)), 100);
+  }
+  if (!d.mostrar_resultados) firmaRanking = "";
+}
+info(); refrescar(); setInterval(refrescar, 2000);
+</script>
+</body>
+</html>

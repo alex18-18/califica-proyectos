@@ -1,0 +1,137 @@
+:root {
+  --fondo: #f7f8fb;
+  --papel: #ffffff;
+  --tinta: #1f2333;
+  --suave: #6c7285;
+  --linea: #e6e8f0;
+  /* Paleta GCO Equipo Corporativo */
+  --azul: #566be2;
+  --azul-osc: #4155c9;
+  --azul-claro: #eef0fd;
+  --amarillo: #ffb500;
+  --amarillo-claro: #fff6dc;
+  --lima: #b5f644;
+  --lima-osc: #3b6b05;
+  --lima-claro: #f1fde0;
+  --coral: #fa636c;
+  --coral-osc: #e04b55;
+  --coral-claro: #ffeff0;
+  --oscuro: #171a2b;
+  --gris-gco: #b4b7c2;
+  --radio: 14px;
+  --sombra: 0 1px 2px rgba(23, 26, 43, .04), 0 8px 24px rgba(23, 26, 43, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Montserrat", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background: var(--fondo);
+  color: var(--tinta);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .45em; letter-spacing: -.015em; font-weight: 700; }
+p { margin: 0 0 .8em; }
+a { color: var(--azul); }
+.oculto { display: none !important; }
+.suave { color: var(--suave); }
+.peq { font-size: .86rem; }
+
+/* ---------- franja de 4 colores GCO ---------- */
+.franja-gco {
+  height: 4px;
+  background: linear-gradient(90deg,
+    var(--azul) 0% 25%,
+    var(--amarillo) 25% 50%,
+    var(--lima) 50% 75%,
+    var(--coral) 75% 100%);
+}
+
+/* ---------- botones y campos ---------- */
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 600;
+  background: var(--azul); color: #fff; padding: .82em 1.35em; border-radius: 10px;
+  transition: transform .08s ease, background .18s ease, box-shadow .18s ease, opacity .2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45em; text-decoration: none;
+}
+.btn:hover { background: var(--azul-osc); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.ancho { width: 100%; font-size: 1rem; padding: .95em; }
+.btn.sec { background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--linea); }
+.btn.sec:hover { background: #f8f9fc; box-shadow: inset 0 0 0 1.5px #cfd4e2; }
+.btn.verde { background: var(--lima); color: #1f3305; }
+.btn.verde:hover { background: #a4e830; }
+.btn.rojo { background: #fff; color: var(--coral-osc); box-shadow: inset 0 0 0 1.5px #fccfd2; }
+.btn.rojo:hover { background: var(--coral-claro); }
+.btn.mini { padding: .48em .92em; font-size: .84rem; border-radius: 8px; }
+
+input[type=text], input[type=password], textarea, select {
+  font: inherit; width: 100%; padding: .8em .95em; border-radius: 10px;
+  border: 1.5px solid var(--linea); background: #fff; color: var(--tinta); outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--azul); box-shadow: 0 0 0 3px rgba(86, 107, 226, .16);
+}
+textarea { resize: vertical; min-height: 82px; }
+label.campo { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 .35em; color: var(--tinta); }
+
+.tarjeta {
+  background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra);
+  border: 1px solid var(--linea); padding: 1.35rem;
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: .38em; font-size: .76rem; font-weight: 700;
+  padding: .3em .75em; border-radius: 999px; background: #eff1f7; color: var(--suave); white-space: nowrap;
+}
+.chip.abierto { background: var(--azul-claro); color: var(--azul-osc); }
+.chip.abierto::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral);
+  animation: latido 1.2s infinite;
+}
+.chip.cerrado { background: #eff1f6; color: #83889b; }
+.chip.ok { background: var(--lima-claro); color: var(--lima-osc); }
+@keyframes latido { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+
+/* ---------- avisos ---------- */
+#aviso {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(140%);
+  background: var(--oscuro); color: #fff; padding: .85em 1.35em; border-radius: 10px; z-index: 99;
+  max-width: min(92vw, 460px); box-shadow: 0 12px 30px rgba(23, 26, 43, .28); transition: transform .3s ease;
+  font-weight: 500; opacity: 0; visibility: hidden; pointer-events: none;
+}
+#aviso.ver { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+#aviso.error { background: var(--coral-osc); }
+
+/* ---------- logo GCO Equipo Corporativo + 4 puntos ---------- */
+.logo-gco {
+  display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: inherit;
+}
+.logo-gco .marca { display: flex; flex-direction: column; line-height: 1.05; }
+.logo-gco .marca b {
+  font-size: 1.35rem; font-weight: 800; letter-spacing: .04em; color: #8c909c;
+}
+.logo-gco .marca small {
+  font-size: .62rem; font-weight: 600; letter-spacing: .05em; color: #a3a7b3; margin-top: 1px;
+}
+.logo-gco.claro .marca b { color: #fff; }
+.logo-gco.claro .marca small { color: rgba(255, 255, 255, .68); }
+
+.puntos-gco { display: inline-flex; align-items: center; gap: 5px; }
+.puntos-gco i { display: block; width: 9px; height: 9px; border-radius: 50%; font-style: normal; }
+.puntos-gco i:nth-child(1) { background: var(--azul); }
+.puntos-gco i:nth-child(2) { background: var(--amarillo); }
+.puntos-gco i:nth-child(3) { background: var(--lima); }
+.puntos-gco i:nth-child(4) { background: var(--coral); }
+
+/* Variante vertical centrada (login y proyector) */
+.logo-gco.apilado { flex-direction: column; gap: 6px; text-align: center; }
+.logo-gco.apilado .marca b { font-size: 2.3rem; letter-spacing: .05em; color: #b7bac4; }
+.logo-gco.apilado .marca small { font-size: .82rem; letter-spacing: .04em; color: #a2a6b2; }
+.logo-gco.apilado .puntos-gco { gap: 8px; margin-top: 4px; }
+.logo-gco.apilado .puntos-gco i { width: 12px; height: 12px; }
+.logo-gco.apilado.claro .marca b { color: #fff; }
+.logo-gco.apilado.claro .marca small { color: rgba(255, 255, 255, .7); }

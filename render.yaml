@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: califica-proyectos-gco
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python src/servidor.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PIN_ADMIN
+        value: "2026"

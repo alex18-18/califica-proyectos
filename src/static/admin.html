@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCO · Panel del Organizador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  .top { background: #fff; border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 10; }
+  .top .in { max-width: 1180px; margin: 0 auto; padding: 11px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .top .sep { width: 1px; height: 26px; background: var(--linea); }
+  .top .titulo { flex: 1; font-weight: 600; color: var(--suave); min-width: 160px; font-size: .94rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+  .rejilla { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .rejilla { grid-template-columns: 1fr; } }
+  .lateral { display: grid; gap: 16px; position: sticky; top: 82px; }
+  @media (max-width: 900px) { .lateral { position: static; } }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: #fff; border-radius: var(--radio); padding: 14px 16px; border: 1px solid var(--linea); box-shadow: var(--sombra); border-top: 3px solid var(--azul); }
+  .stat:nth-child(2) { border-top-color: var(--amarillo); }
+  .stat b { display: block; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--oscuro); }
+  .stat span { color: var(--suave); font-size: .82rem; font-weight: 500; }
+  .qr { text-align: center; }
+  .qr img { width: 185px; height: 185px; border-radius: 10px; background: #fff; display: block; margin: 8px auto 12px; border: 1px solid var(--linea); padding: 6px; }
+  .enlace { font-family: Consolas, monospace; font-size: .9rem; background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px; padding: 8px 10px; word-break: break-all; margin-bottom: 10px; color: var(--oscuro); }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--linea); padding-bottom: 10px; }
+  .tabs button { border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .92rem; padding: .55em 1em; border-radius: 8px; cursor: pointer; color: var(--suave); transition: background .15s, color .15s; }
+  .tabs button:hover { background: #eceef6; color: var(--tinta); }
+  .tabs button.on { background: var(--oscuro); color: #fff; }
+  .tabs button .n { background: rgba(23, 26, 43, .08); border-radius: 99px; padding: 1px .5em; margin-left: .35em; font-size: .78rem; }
+  .tabs button.on .n { background: rgba(255,255,255,.22); }
+
+  .fila-form { display: grid; grid-template-columns: 1.3fr 1.3fr auto; gap: 10px; }
+  @media (max-width: 640px) { .fila-form { grid-template-columns: 1fr; } }
+  .acciones-glob { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 12px; }
+
+  .proy {
+    background: #fff; border-radius: 12px; border: 1px solid var(--linea); box-shadow: var(--sombra);
+    padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin-bottom: 10px;
+  }
+  .proy.abierto { border-color: var(--azul); border-left: 4px solid var(--azul); background: #fafbff; }
+  .orden { display: grid; gap: 3px; }
+  .orden button { border: 1px solid var(--linea); background: var(--fondo); border-radius: 6px; cursor: pointer; font-size: .68rem; padding: 2px 6px; color: var(--suave); }
+  .orden button:hover { background: #e6e9f4; color: var(--tinta); }
+  .proy .info b { font-size: 1rem; color: var(--oscuro); }
+  .proy .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 5px; font-size: .84rem; color: var(--suave); }
+  .proy .bts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .icono { border: 1px solid var(--linea); background: #fff; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: .9rem; }
+  .icono:hover { background: var(--fondo); }
+  @media (max-width: 640px) { .proy { grid-template-columns: 1fr; } .orden { display: flex; } .proy .bts { justify-content: flex-start; } }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radio); overflow: hidden; border: 1px solid var(--linea); box-shadow: var(--sombra); }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--linea); font-size: .9rem; }
+  th { background: #f8f9fc; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 700; }
+  td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
+  .medalla { font-size: 1.2rem; }
+  .barrita { height: 7px; border-radius: 99px; background: #eceef5; overflow: hidden; margin-top: 5px; min-width: 80px; }
+  .barrita div { height: 100%; background: linear-gradient(90deg, var(--azul), var(--amarillo), var(--coral)); }
+  .tabla-scroll { overflow-x: auto; border-radius: var(--radio); }
+
+  .coment { background: #fff; border-radius: 12px; padding: 13px 15px; border: 1px solid var(--linea); border-left: 3px solid var(--azul); box-shadow: var(--sombra); margin-bottom: 10px; }
+  .coment small { color: var(--suave); }
+  .crit-fila { display: flex; gap: 8px; margin-bottom: 8px; }
+  .interruptor { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; margin: 8px 0; font-size: .92rem; }
+  .interruptor input { width: 18px; height: 18px; accent-color: var(--azul); }
+  .zona-peligro { border: 1.5px dashed #f5bfc3; }
+
+  /* login */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #f7f8fb 0%, #eef0fd 100%); }
+  .login .tarjeta { width: min(390px, 100%); text-align: center; padding: 2rem 1.7rem; }
+  .pin { text-align: center; font-size: 1.9rem; letter-spacing: .5em; font-weight: 700; }
+  .vacio { text-align: center; color: var(--suave); padding: 30px; background: #fff; border-radius: var(--radio); border: 1px solid var(--linea); }
+  dialog { border: 1px solid var(--linea); border-radius: 16px; padding: 22px; width: min(440px, 92vw); box-shadow: 0 20px 60px rgba(23,26,43,.28); }
+  dialog::backdrop { background: rgba(23, 26, 43, .45); }
+</style>
+</head>
+<body>
+
+<section id="vLogin" class="login oculto">
+  <form id="fLogin" class="tarjeta">
+    <div style="display:flex;justify-content:center;margin-bottom:18px">
+      <span class="logo-gco apilado">
+        <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
+        <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </span>
+    </div>
+    <h2 style="color:var(--oscuro)">Panel del organizador</h2>
+    <p class="suave peq" id="pistaTxt">Escribe el PIN del organizador (en tu PC aparece en la ventana negra; en internet es el PIN configurado al subirlo).</p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autofocus>
+    <div style="height:14px"></div>
+    <button class="btn ancho">Ingresar</button>
+  </form>
+</section>
+
+<section id="vPanel" class="oculto">
+  <div class="top">
+    <div class="franja-gco"></div>
+    <div class="in">
+      <span class="logo-gco">
+        <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
+        <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="sep"></span>
+      <span class="titulo" id="tTitulo"></span>
+      <a class="btn mini" href="/pantalla" target="_blank">🖥️ Pantalla proyector</a>
+      <a class="btn sec mini" href="/api/admin/exportar.csv">⬇️ Exportar Excel</a>
+    </div>
+  </div>
+
+  <main class="rejilla">
+    <aside class="lateral">
+      <div class="stats">
+        <div class="stat"><b id="sPart">0</b><span>participantes</span></div>
+        <div class="stat"><b id="sVotos">0</b><span>votos recibidos</span></div>
+      </div>
+      <div class="tarjeta qr">
+        <h3 style="margin-bottom:2px;color:var(--oscuro)">Invita a calificar</h3>
+        <p class="suave peq">Escanea el código con la cámara del celular</p>
+        <img id="qr" alt="Código QR">
+        <div class="enlace" id="enlace"></div>
+        <button class="btn sec mini" id="btnCopiar">📋 Copiar enlace</button>
+      </div>
+      <div class="tarjeta">
+        <label class="interruptor"><input type="checkbox" id="chkResultados"> Mostrar ranking en el proyector</label>
+        <p class="suave peq" style="margin:0">Actívalo al final para revelar los resultados en vivo.</p>
+      </div>
+    </aside>
+
+    <div>
+      <nav class="tabs" id="tabs">
+        <button data-t="proyectos" class="on">Proyectos</button>
+        <button data-t="resultados">Resultados</button>
+        <button data-t="participantes">Participantes <span class="n" id="nPart">0</span></button>
+        <button data-t="comentarios">Comentarios <span class="n" id="nCom">0</span></button>
+        <button data-t="ajustes">Ajustes</button>
+      </nav>
+
+      <!-- Proyectos -->
+      <section data-p="proyectos">
+        <form id="fProyecto" class="tarjeta" autocomplete="off">
+          <h3 style="color:var(--oscuro)">Agregar proyecto</h3>
+          <div class="fila-form">
+            <input id="pNombre" type="text" maxlength="80" placeholder="Nombre del proyecto *" required>
+            <input id="pEquipo" type="text" maxlength="120" placeholder="Integrantes / área (opcional)">
+            <button class="btn">+ Agregar</button>
+          </div>
+        </form>
+        <div class="acciones-glob">
+          <button class="btn sec mini" onclick="estadoP('todos','abierto')">Abrir todos a la vez</button>
+          <button class="btn sec mini" onclick="estadoP('todos','cerrado')">Cerrar todos</button>
+          <span class="suave peq" style="align-self:center">Consejo: usa <b>▶ Abrir votación</b> en el equipo que acaba de exponer; el anterior se cierra solo.</span>
+        </div>
+        <div id="listaProy"></div>
+      </section>
+
+      <!-- Resultados -->
+      <section data-p="resultados" class="oculto">
+        <div class="tabla-scroll"><table id="tablaRes"></table></div>
+        <p class="suave peq" style="margin-top:10px">El promedio general se actualiza en tiempo real con cada voto recibido.</p>
+      </section>
+
+      <!-- Participantes -->
+      <section data-p="participantes" class="oculto">
+        <div class="tabla-scroll"><table id="tablaPart"></table></div>
+        <p class="suave peq" style="margin-top:10px">Si alguien se registró con un nombre incorrecto puedes quitarlo (se borran sus votos) para que vuelva a ingresar.</p>
+      </section>
+
+      <!-- Comentarios -->
+      <section data-p="comentarios" class="oculto"><div id="listaCom"></div></section>
+
+      <!-- Ajustes -->
+      <section data-p="ajustes" class="oculto">
+        <form id="fAjustes" class="tarjeta" autocomplete="off">
+          <h3 style="color:var(--oscuro)">Configuración del evento</h3>
+          <label class="campo" for="aTitulo">Título del evento</label>
+          <input id="aTitulo" type="text" maxlength="80">
+          <div style="height:14px"></div>
+          <label class="campo" for="aEscala">Escala de calificación</label>
+          <select id="aEscala"><option value="5">1 a 5 estrellas ★</option><option value="10">1 a 10 puntos</option></select>
+          <div style="height:14px"></div>
+          <label class="campo">Criterios a evaluar</label>
+          <div id="aCriterios"></div>
+          <button type="button" class="btn sec mini" id="btnAddCrit">+ Agregar criterio</button>
+          <label class="interruptor" style="margin-top:14px"><input type="checkbox" id="aComentario"> Permitir comentarios para los equipos</label>
+          <div style="height:10px"></div>
+          <button class="btn">Guardar cambios</button>
+        </form>
+        <div style="height:16px"></div>
+        <div class="tarjeta zona-peligro">
+          <h3 style="color:var(--oscuro)">Reiniciar</h3>
+          <p class="suave peq">Útil después de hacer una prueba. Esta acción no se puede deshacer (exporta antes si lo necesitas).</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn rojo mini" onclick="reiniciar('votos')">Borrar votos y participantes</button>
+            <button class="btn rojo mini" onclick="reiniciar('todo')">Borrar TODO (incluye proyectos)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</section>
+
+<dialog id="dEditar">
+  <form method="dialog" id="fEditar">
+    <h3 style="color:var(--oscuro)">Editar proyecto</h3>
+    <label class="campo">Nombre</label><input id="eNombre" type="text" maxlength="80" required>
+    <div style="height:10px"></div>
+    <label class="campo">Integrantes / área</label><input id="eEquipo" type="text" maxlength="120">
+    <div style="height:10px"></div>
+    <label class="campo">Descripción breve</label><textarea id="eDesc" maxlength="240"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="btn sec" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn" value="ok">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<div id="aviso"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let E = null, tab = "proyectos", ajustesCargados = false, editando = null;
+
+function aviso(msg, error) {
+  const a = $("#aviso"); a.textContent = msg; a.className = error ? "ver error" : "ver";
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.className = "", 3500);
+}
+async function api(ruta, datos) {
+  const r = await fetch(ruta, datos ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(datos)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && ruta !== "/api/admin/login") { verLogin(); throw new Error(j.error); }
+  if (!r.ok) throw new Error(j.error || "Algo salió mal");
+  return j;
+}
+const accion = async (ruta, datos, ok) => { try { await api(ruta, datos); if (ok) aviso(ok); await cargar(); } catch (e) { aviso(e.message, true); } };
+
+/* En el computador del organizador el PIN se llena solo */
+let pistaUsada = false;
+async function pistaPin() {
+  if (pistaUsada) return; pistaUsada = true;
+  try {
+    const r = await (await fetch("/api/pista")).json();
+    if (r.pin) {
+      $("#pin").value = r.pin;
+      $("#pistaTxt").innerHTML = `Estás en el computador del organizador. Tu PIN es <b>${r.pin}</b>`;
+      $("#fLogin").requestSubmit();
+    }
+  } catch {}
+}
+function verLogin() { $("#vPanel").classList.add("oculto"); $("#vLogin").classList.remove("oculto"); $("#pin").focus(); }
+$("#fLogin").onsubmit = async e => {
+  e.preventDefault();
+  try { await api("/api/admin/login", {pin: $("#pin").value}); $("#vLogin").classList.add("oculto"); cargar(); }
+  catch (err) { aviso(err.message, true); $("#pin").select(); }
+};
+
+async function cargar() {
+  try { E = await api("/api/admin/estado"); } catch (e) { pistaPin(); return; }
+  $("#vPanel").classList.remove("oculto");
+  $("#tTitulo").textContent = E.config.titulo;
+  $("#sPart").textContent = E.votantes.length;
+  $("#sVotos").textContent = E.total_votos;
+  $("#nPart").textContent = E.votantes.length;
+  $("#nCom").textContent = E.comentarios.length;
+  $("#chkResultados").checked = E.config.mostrar_resultados;
+  if ($("#enlace").textContent !== E.url) {
+    $("#enlace").textContent = E.url;
+    $("#qr").src = "/api/qr?d=" + encodeURIComponent(E.url);
+  }
+  if (!ajustesCargados) cargarAjustes();
+  pintarProyectos(); pintarResultados(); pintarParticipantes(); pintarComentarios();
+}
+
+function pintarProyectos() {
+  const res = Object.fromEntries(E.resultados.map(r => [r.id, r]));
+  if (!E.proyectos.length) { $("#listaProy").innerHTML = `<div class="vacio">Aún no hay proyectos. Agrega el primero arriba ☝️<br><small>Puedes agregar más en cualquier momento, incluso durante el evento.</small></div>`; return; }
+  $("#listaProy").innerHTML = E.proyectos.map((p, i) => {
+    const r = res[p.id] || {}, chip = {pendiente: `<span class="chip">Pendiente</span>`, abierto: `<span class="chip abierto">Votación abierta</span>`, cerrado: `<span class="chip cerrado">Cerrado</span>`}[p.estado];
+    const bt = p.estado === "abierto"
+      ? `<button class="btn rojo mini" onclick="estadoP('${p.id}','cerrado')">■ Cerrar votación</button>`
+      : p.estado === "pendiente"
+        ? `<button class="btn mini" onclick="estadoP('${p.id}','abierto',true)">▶ Abrir votación</button>`
+        : `<button class="btn sec mini" onclick="estadoP('${p.id}','abierto',true)">↺ Reabrir</button>`;
+    return `<div class="proy ${p.estado}">
+      <div class="orden"><button onclick="mover('${p.id}','arriba')" title="Subir">▲</button><button onclick="mover('${p.id}','abajo')" title="Bajar">▼</button></div>
+      <div class="info"><b>${i + 1}. ${esc(p.nombre)}</b>
+        <div class="meta">${chip}<span>🗳️ ${r.votos || 0} de ${E.votantes.length} votos</span>${r.promedio != null ? `<span>⭐ ${r.promedio} / ${E.config.escala}</span>` : ""}${p.equipo ? `<span>👥 ${esc(p.equipo)}</span>` : ""}</div></div>
+      <div class="bts">${bt}<button class="icono" title="Editar" onclick="editar('${p.id}')">✏️</button><button class="icono" title="Eliminar" onclick="eliminar('${p.id}')">🗑️</button></div>
+    </div>`;
+  }).join("");
+}
+function pintarResultados() {
+  const c = E.config.criterios, esc5 = E.config.escala;
+  const filas = [...E.ranking, ...E.resultados.filter(r => !r.votos)];
+  if (!filas.length) { $("#tablaRes").innerHTML = `<tr><td class="vacio">Sin proyectos todavía.</td></tr>`; return; }
+  $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th><th>Promedio</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
+    filas.map(r => `<tr>
+      <td class="num">${r.puesto ? (["🥇","🥈","🥉"][r.puesto - 1] ? `<span class="medalla">${["🥇","🥈","🥉"][r.puesto - 1]}</span>` : r.puesto) : "–"}</td>
+      <td><b>${esc(r.nombre)}</b><br><small class="suave">${esc(r.equipo)}</small></td>
+      <td class="num">${r.votos}</td>
+      <td><b>${r.promedio ?? "–"}</b>${r.promedio != null ? `<div class="barrita"><div style="width:${r.promedio / esc5 * 100}%"></div></div>` : ""}</td>
+      ${c.map(x => `<td class="num">${r.por_criterio[x.id] ?? "–"}</td>`).join("")}</tr>`).join("");
+}
+function pintarParticipantes() {
+  if (!E.votantes.length) { $("#tablaPart").innerHTML = `<tr><td class="vacio">Nadie se ha registrado aún. Comparte el enlace o el QR.</td></tr>`; return; }
+  $("#tablaPart").innerHTML = `<tr><th>#</th><th>Nombre</th><th class="num">Proyectos calificados</th><th>Hora de ingreso</th><th></th></tr>` +
+    E.votantes.map((v, i) => `<tr><td>${i + 1}</td><td><b>${esc(v.nombre)}</b></td><td class="num">${v.votos} / ${E.proyectos.length}</td>
+      <td>${new Date(v.fecha * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</td>
+      <td style="text-align:right"><button class="btn rojo mini" onclick="quitar('${v.token}','${esc(v.nombre).replace(/'/g, "")}')">Quitar</button></td></tr>`).join("");
+}
+function pintarComentarios() {
+  const nom = Object.fromEntries(E.proyectos.map(p => [p.id, p.nombre]));
+  $("#listaCom").innerHTML = E.comentarios.length ? E.comentarios.map(c => `<div class="coment">“${esc(c.texto)}”<br>
+    <small>Para <b>${esc(nom[c.proyecto] || "?")}</b> · de ${esc(c.autor)} · ${new Date(c.fecha * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</small></div>`).join("")
+    : `<div class="vacio">Todavía no hay comentarios.</div>`;
+}
+
+/* acciones */
+const estadoP = (id, estado, exclusivo) => accion("/api/admin/estado", {id, estado, exclusivo: !!exclusivo});
+const mover = (id, dir) => accion("/api/admin/mover", {id, dir});
+function eliminar(id) {
+  const p = E.proyectos.find(x => x.id === id);
+  if (confirm(`¿Eliminar "${p.nombre}"? También se borrarán sus votos.`)) accion("/api/admin/eliminar", {id}, "Proyecto eliminado");
+}
+function quitar(token, nombre) {
+  if (confirm(`¿Quitar a ${nombre}? Se borrarán sus votos y podrá registrarse de nuevo.`)) accion("/api/admin/quitar_votante", {token}, "Participante quitado");
+}
+function reiniciar(que) {
+  const txt = que === "todo" ? "Se borrarán proyectos, votos y participantes." : "Se borrarán todos los votos y participantes (los proyectos se conservan).";
+  if (confirm(txt + "\n\n¿Continuar?")) accion("/api/admin/reiniciar", {que}, "Listo, se reinició");
+}
+function editar(id) {
+  editando = E.proyectos.find(p => p.id === id);
+  $("#eNombre").value = editando.nombre; $("#eEquipo").value = editando.equipo || ""; $("#eDesc").value = editando.descripcion || "";
+  $("#dEditar").showModal();
+}
+$("#dEditar").addEventListener("close", () => {
+  if ($("#dEditar").returnValue === "ok" && editando)
+    accion("/api/admin/proyecto", {id: editando.id, nombre: $("#eNombre").value, equipo: $("#eEquipo").value, descripcion: $("#eDesc").value}, "Cambios guardados");
+});
+$("#fProyecto").onsubmit = async e => {
+  e.preventDefault();
+  await accion("/api/admin/proyecto", {nombre: $("#pNombre").value, equipo: $("#pEquipo").value}, "Proyecto agregado");
+  $("#pNombre").value = ""; $("#pEquipo").value = ""; $("#pNombre").focus();
+};
+$("#chkResultados").onchange = e => accion("/api/admin/config", {mostrar_resultados: e.target.checked}, e.target.checked ? "Ranking visible en la pantalla" : "Ranking oculto");
+$("#btnCopiar").onclick = async () => {
+  try { await navigator.clipboard.writeText(E.url); aviso("Enlace copiado"); }
+  catch { prompt("Copia este enlace:", E.url); }
+};
+
+/* ajustes */
+function filaCrit(c = {}) {
+  const d = document.createElement("div"); d.className = "crit-fila"; d.dataset.id = c.id || "";
+  d.innerHTML = `<input type="text" maxlength="50" placeholder="Ej. Calidad del contenido" value="${esc(c.nombre || "")}"><button type="button" class="icono" title="Quitar">✕</button>`;
+  d.querySelector("button").onclick = () => d.remove();
+  $("#aCriterios").appendChild(d);
+}
+function cargarAjustes() {
+  ajustesCargados = true;
+  $("#aTitulo").value = E.config.titulo; $("#aEscala").value = E.config.escala; $("#aComentario").checked = E.config.pedir_comentario;
+  $("#aCriterios").innerHTML = ""; E.config.criterios.forEach(filaCrit);
+}
+$("#btnAddCrit").onclick = () => filaCrit();
+$("#fAjustes").onsubmit = async e => {
+  e.preventDefault();
+  const criterios = [...document.querySelectorAll("#aCriterios .crit-fila")].map(d => ({id: d.dataset.id, nombre: d.querySelector("input").value}));
+  try {
+    await api("/api/admin/config", {titulo: $("#aTitulo").value, escala: +$("#aEscala").value, criterios, pedir_comentario: $("#aComentario").checked});
+    aviso("Ajustes guardados"); ajustesCargados = false; await cargar();
+  } catch (err) { aviso(err.message, true); }
+};
+
+/* pestañas */
+$("#tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  tab = b.dataset.t;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("[data-p]").forEach(s => s.classList.toggle("oculto", s.dataset.p !== tab));
+  if (tab === "ajustes") cargarAjustes();
+};
+
+cargar();
+setInterval(() => { if (!$("#vPanel").classList.contains("oculto") && !$("#dEditar").open) cargar(); }, 3000);
+</script>
+</body>
+</html>

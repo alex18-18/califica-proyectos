@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#566be2">
+<title>GCO · Calificación de Proyectos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  .cabecera {
+    background: #fff; border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 20;
+  }
+  .cabecera .in {
+    max-width: 520px; margin: 0 auto; padding: 11px 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .app { max-width: 520px; width: 100%; margin: 0 auto; padding: 20px 18px 40px; flex: 1; }
+  .pantalla { animation: entra .3s ease; }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* bienvenida */
+  .hero { text-align: center; padding: 14px 4px 10px; }
+  .hero .etiqueta {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700;
+    letter-spacing: .09em; text-transform: uppercase;
+    color: var(--azul-osc); background: var(--azul-claro); padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .hero h1 { font-size: 1.58rem; color: var(--oscuro); }
+  .pasos { display: grid; gap: 10px; margin: 18px 0 22px; }
+  .paso {
+    display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 12px;
+    padding: 12px 14px; border: 1px solid var(--linea); text-align: left; font-size: .91rem;
+  }
+  .paso b {
+    width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    font-size: .85rem; color: #fff;
+  }
+  .paso:nth-child(1) b { background: var(--azul); }
+  .paso:nth-child(2) b { background: var(--amarillo); color: #3d2a00; }
+  .paso:nth-child(3) b { background: var(--coral); }
+
+  /* lista */
+  .saludo h2 { font-size: 1.4rem; margin-bottom: 4px; color: var(--oscuro); }
+  .progreso { height: 8px; background: #e8eaf2; border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
+  .progreso div {
+    height: 100%; border-radius: 99px; transition: width .5s ease;
+    background: linear-gradient(90deg, var(--azul), var(--lima));
+  }
+  .ahora {
+    margin: 18px 0; padding: 20px; border-radius: var(--radio); color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, var(--azul) 0%, #3d4fc4 100%);
+    box-shadow: 0 12px 28px rgba(86, 107, 226, .3); position: relative; overflow: hidden;
+  }
+  .ahora::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: linear-gradient(90deg, var(--amarillo) 0% 33%, var(--lima) 33% 66%, var(--coral) 66% 100%);
+  }
+  .ahora small { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; opacity: .9; font-size: .74rem; }
+  .ahora h3 { font-size: 1.28rem; margin: 6px 0 2px; }
+  .ahora .btn { background: #fff; color: var(--azul-osc); margin-top: 14px; font-weight: 700; }
+  .lista { display: grid; gap: 10px; margin-top: 14px; }
+  .proy {
+    background: #fff; border-radius: 12px; padding: 14px 15px; border: 1px solid var(--linea);
+    box-shadow: 0 1px 3px rgba(23, 26, 43, .04);
+    display: flex; align-items: center; gap: 12px; transition: transform .1s, border-color .15s;
+  }
+  .proy.toca { cursor: pointer; border-color: #b7c2f5; background: #fafbff; }
+  .proy.toca:active { transform: scale(.985); }
+  .proy .num {
+    width: 34px; height: 34px; flex: none; border-radius: 9px; background: var(--fondo);
+    display: grid; place-items: center; font-weight: 700; color: var(--suave); font-size: .9rem;
+  }
+  .proy.toca .num { background: var(--azul-claro); color: var(--azul); }
+  .proy .txt { flex: 1; min-width: 0; }
+  .proy .txt b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: .95rem; }
+  .proy .txt span { font-size: .83rem; color: var(--suave); }
+  .vacio { text-align: center; padding: 40px 10px; color: var(--suave); }
+  .vacio .emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+
+  /* calificar */
+  .volver { background: none; border: 0; font: inherit; color: var(--azul); cursor: pointer; padding: 6px 0; font-weight: 600; font-size: .92rem; }
+  .crit {
+    background: #fff; border-radius: 12px; padding: 16px; border: 1px solid var(--linea);
+    box-shadow: 0 1px 3px rgba(23, 26, 43, .04); margin-bottom: 12px;
+  }
+  .crit h4 { margin: 0 0 10px; font-size: .98rem; display: flex; justify-content: space-between; gap: 8px; color: var(--oscuro); }
+  .crit h4 em { font-style: normal; color: var(--azul); font-weight: 800; min-width: 3ch; text-align: right; }
+  .estrellas { display: flex; justify-content: space-between; gap: 4px; }
+  .estrellas button {
+    flex: 1; aspect-ratio: 1; max-width: 60px; border: 0; background: none; cursor: pointer; padding: 0;
+    font-size: 2.25rem; line-height: 1; color: #e2e5ef; transition: transform .12s, color .15s;
+  }
+  .estrellas button.on { color: var(--amarillo); }
+  .estrellas button:active { transform: scale(1.18); }
+  .numeros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .numeros button {
+    border: 1.5px solid var(--linea); background: #fff; border-radius: 9px; font: inherit; font-weight: 700;
+    padding: 11px 0; cursor: pointer; color: var(--tinta); transition: all .12s;
+  }
+  .numeros button.on { background: var(--azul); border-color: var(--azul); color: #fff; transform: translateY(-1px); }
+  .extremos { display: flex; justify-content: space-between; font-size: .76rem; color: var(--suave); margin-top: 6px; }
+  .nota { font-size: .82rem; color: var(--suave); text-align: center; margin: 14px 0; }
+
+  /* gracias */
+  .gracias { text-align: center; padding: 48px 10px; }
+  .check {
+    width: 88px; height: 88px; border-radius: 50%; background: var(--lima); margin: 0 auto 20px;
+    display: grid; place-items: center; animation: pop .45s cubic-bezier(.2, 1.5, .4, 1);
+  }
+  .check svg { width: 46px; height: 46px; stroke: #244002; stroke-width: 4; fill: none; stroke-dasharray: 60; stroke-dashoffset: 60; animation: traza .45s .2s forwards; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes traza { to { stroke-dashoffset: 0; } }
+  .conexion { position: fixed; top: 0; left: 0; right: 0; background: var(--coral-osc); color: #fff; text-align: center; font-size: .84rem; padding: 6px; z-index: 50; }
+  footer.pie {
+    text-align: center; padding: 14px; font-size: .74rem; color: var(--gris-gco);
+    letter-spacing: .04em; border-top: 1px solid var(--linea); background: #fff;
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="sinConexion" class="conexion oculto">Sin conexión con el servidor… reintentando</div>
+<header class="cabecera">
+  <div class="franja-gco"></div>
+  <div class="in">
+    <span class="logo-gco">
+      <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
+      <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span>
+    <span id="quien" class="chip oculto"></span>
+  </div>
+</header>
+
+<div class="app">
+  <!-- Registro -->
+  <section id="vRegistro" class="pantalla oculto">
+    <div class="hero">
+      <span class="etiqueta">Evaluación en vivo</span>
+      <h1 id="tituloEvento">Exposición de Proyectos GCO</h1>
+      <p class="suave peq">Tu calificación ayuda a evaluar cada proyecto presentado. Solo toma un minuto por equipo.</p>
+    </div>
+    <div class="pasos">
+      <div class="paso"><b>1</b><span>Escribe tu nombre y apellido para ingresar.</span></div>
+      <div class="paso"><b>2</b><span>Cuando un equipo termine de exponer, califícalo.</span></div>
+      <div class="paso"><b>3</b><span>Solo se permite un voto por persona en cada proyecto.</span></div>
+    </div>
+    <form id="fRegistro" class="tarjeta" autocomplete="off">
+      <label class="campo" for="nombre">Nombre completo</label>
+      <input id="nombre" type="text" maxlength="40" placeholder="Ej. Laura Martínez" required>
+      <div style="height:14px"></div>
+      <button class="btn ancho" type="submit">Ingresar a calificar →</button>
+    </form>
+  </section>
+
+  <!-- Lista de proyectos -->
+  <section id="vLista" class="pantalla oculto">
+    <div class="saludo">
+      <h2 id="hola">Hola</h2>
+      <p class="suave peq" id="resumen"></p>
+      <div class="progreso"><div id="barra" style="width:0"></div></div>
+    </div>
+    <div id="ahora"></div>
+    <div id="lista" class="lista"></div>
+  </section>
+
+  <!-- Calificar -->
+  <section id="vCalificar" class="pantalla oculto">
+    <button class="volver" id="btnVolver">← Volver a la lista</button>
+    <h2 id="cNombre" style="margin-top:8px;color:var(--oscuro)"></h2>
+    <p class="suave peq" id="cEquipo"></p>
+    <div id="criterios"></div>
+    <div id="cajaComentario" class="crit">
+      <h4>Comentario para el equipo <span class="suave peq" style="font-weight:500">(opcional)</span></h4>
+      <textarea id="comentario" maxlength="300" placeholder="¿Qué destacas de esta propuesta? ¿Qué podrían mejorar?"></textarea>
+    </div>
+    <p class="nota">🔒 Tu calificación es definitiva y no se podrá modificar después de enviarla.</p>
+    <button id="btnEnviar" class="btn ancho" disabled>Califica todos los criterios</button>
+  </section>
+
+  <!-- Gracias -->
+  <section id="vGracias" class="pantalla oculto">
+    <div class="gracias">
+      <div class="check"><svg viewBox="0 0 52 52"><path d="M14 27 l8 8 l16 -18"/></svg></div>
+      <h2 style="color:var(--oscuro)">¡Calificación registrada!</h2>
+      <p class="suave" id="gTexto">Gracias por participar.</p>
+      <button class="btn sec" id="btnSeguir">Volver a los proyectos</button>
+    </div>
+  </section>
+</div>
+<footer class="pie">
+  <span>GCO · Equipo Corporativo</span>
+  <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</footer>
+<div id="aviso"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let token = localStorage.getItem("califica_token") || "";
+let estado = null, vista = "", actual = null, puntajes = {}, avisados = new Set();
+
+function aviso(msg, error) {
+  const a = $("#aviso"); a.textContent = msg; a.className = error ? "ver error" : "ver";
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.className = "", 3800);
+}
+async function api(ruta, datos) {
+  const r = await fetch(ruta, datos ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(datos)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Algo salió mal, intenta de nuevo.");
+  return j;
+}
+function mostrar(v) {
+  vista = v;
+  ["vRegistro", "vLista", "vCalificar", "vGracias"].forEach(id => $("#" + id).classList.toggle("oculto", id !== v));
+  window.scrollTo({top: 0});
+}
+
+async function refrescar() {
+  try {
+    estado = await api("/api/estado?t=" + encodeURIComponent(token));
+    $("#sinConexion").classList.add("oculto");
+  } catch (e) { $("#sinConexion").classList.remove("oculto"); return; }
+  document.title = estado.titulo + " · GCO";
+  $("#tituloEvento").textContent = estado.titulo;
+  if (!estado.votante) {
+    if (token) { localStorage.removeItem("califica_token"); token = ""; }
+    $("#quien").classList.add("oculto");
+    if (vista !== "vRegistro") mostrar("vRegistro");
+    return;
+  }
+  $("#quien").textContent = "👤 " + estado.votante; $("#quien").classList.remove("oculto");
+  if (vista === "vRegistro" || vista === "") mostrar("vLista");
+  if (vista === "vLista") pintarLista();
+  if (vista === "vCalificar") {
+    const p = estado.proyectos.find(x => x.id === actual?.id);
+    if (!p || p.estado !== "abierto") { aviso("La votación de ese proyecto se cerró.", true); mostrar("vLista"); pintarLista(); }
+  }
+}
+
+function pintarLista() {
+  const ps = estado.proyectos, hechos = ps.filter(p => p.votado).length;
+  $("#hola").textContent = "Hola, " + estado.votante.split(" ")[0];
+  $("#resumen").textContent = ps.length ? `Has calificado ${hechos} de ${ps.length} proyectos.` : "";
+  $("#barra").style.width = ps.length ? (hechos / ps.length * 100) + "%" : "0";
+
+  const pendientes = ps.filter(p => p.estado === "abierto" && !p.votado);
+  $("#ahora").innerHTML = pendientes.length === 1 ? `
+    <div class="ahora" onclick="abrir('${pendientes[0].id}')">
+      <small>● Votación abierta ahora</small>
+      <h3>${esc(pendientes[0].nombre)}</h3>
+      <div style="opacity:.9">${esc(pendientes[0].equipo)}</div>
+      <button class="btn">Calificar este proyecto →</button>
+    </div>` : "";
+  pendientes.forEach(p => { if (!avisados.has(p.id)) { avisados.add(p.id); if (navigator.vibrate) navigator.vibrate(120); } });
+
+  if (!ps.length) {
+    $("#lista").innerHTML = `<div class="vacio"><span class="emoji">⏳</span>El organizador aún no ha publicado los proyectos.<br>Esta página se actualiza automáticamente.</div>`;
+    return;
+  }
+  $("#lista").innerHTML = ps.map((p, i) => {
+    let chip = `<span class="chip">Próximamente</span>`, toca = false;
+    if (p.votado) chip = `<span class="chip ok">✓ Calificado</span>`;
+    else if (p.estado === "abierto") { chip = `<span class="chip abierto">Votación abierta</span>`; toca = true; }
+    else if (p.estado === "cerrado") chip = `<span class="chip cerrado">Cerrado</span>`;
+    return `<div class="proy ${toca ? "toca" : ""}" ${toca ? `onclick="abrir('${p.id}')"` : ""}>
+      <div class="num">${i + 1}</div>
+      <div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.equipo || " ")}</span></div>${chip}</div>`;
+  }).join("");
+  if (ps.every(p => p.votado)) $("#ahora").innerHTML = `<div class="vacio"><span class="emoji">🎉</span><b>¡Calificaste todos los proyectos!</b><br>Gracias por tu participación.</div>`;
+}
+
+function abrir(id) {
+  actual = estado.proyectos.find(p => p.id === id);
+  if (!actual || actual.votado || actual.estado !== "abierto") return;
+  puntajes = {};
+  $("#cNombre").textContent = actual.nombre;
+  $("#cEquipo").textContent = [actual.equipo, actual.descripcion].filter(Boolean).join(" · ");
+  $("#comentario").value = "";
+  $("#cajaComentario").classList.toggle("oculto", !estado.pedir_comentario);
+  const n = estado.escala;
+  $("#criterios").innerHTML = estado.criterios.map(c => `
+    <div class="crit" data-c="${c.id}">
+      <h4>${esc(c.nombre)} <em></em></h4>
+      <div class="${n === 5 ? "estrellas" : "numeros"}">
+        ${Array.from({length: n}, (_, i) => `<button type="button" data-v="${i + 1}" aria-label="${i + 1}">${n === 5 ? "★" : i + 1}</button>`).join("")}
+      </div>
+      <div class="extremos"><span>Por mejorar</span><span>Excelente</span></div>
+    </div>`).join("");
+  $("#criterios").querySelectorAll(".crit").forEach(caja => {
+    caja.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const v = +b.dataset.v; puntajes[caja.dataset.c] = v;
+      caja.querySelectorAll("button").forEach(x => x.classList.toggle("on", n === 5 ? +x.dataset.v <= v : +x.dataset.v === v));
+      caja.querySelector("em").textContent = v + "/" + n;
+      validar();
+    });
+  });
+  validar();
+  mostrar("vCalificar");
+}
+function validar() {
+  const faltan = estado.criterios.filter(c => !puntajes[c.id]).length;
+  const b = $("#btnEnviar");
+  b.disabled = faltan > 0;
+  b.textContent = faltan ? `Faltan ${faltan} criterio${faltan > 1 ? "s" : ""} por calificar` : "Enviar calificación ✓";
+}
+
+$("#fRegistro").onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  try {
+    const r = await api("/api/unirse", {nombre: $("#nombre").value, token});
+    token = r.token; localStorage.setItem("califica_token", token);
+    mostrar("vLista"); await refrescar();
+  } catch (err) { aviso(err.message, true); }
+  btn.disabled = false;
+};
+$("#btnEnviar").onclick = async () => {
+  const b = $("#btnEnviar"); b.disabled = true; b.textContent = "Enviando…";
+  try {
+    await api("/api/votar", {token, proyecto: actual.id, puntajes, comentario: $("#comentario").value});
+    $("#gTexto").textContent = `Tu calificación para "${actual.nombre}" quedó registrada.`;
+    mostrar("vGracias");
+    await refrescar();
+    clearTimeout(window.tVolver);
+    window.tVolver = setTimeout(() => { if (vista === "vGracias") { mostrar("vLista"); pintarLista(); } }, 4000);
+  } catch (err) { aviso(err.message, true); validar(); refrescar(); }
+};
+$("#btnVolver").onclick = () => { mostrar("vLista"); pintarLista(); };
+$("#btnSeguir").onclick = () => { mostrar("vLista"); pintarLista(); };
+
+refrescar();
+setInterval(refrescar, 3000);
+</script>
+</body>
+</html>

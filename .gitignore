@@ -1,0 +1,7 @@
+src/datos.json
+src/datos.json.*
+__pycache__/
+*.pyc
+logs/
+temp/
+output/
