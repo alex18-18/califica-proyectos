@@ -166,7 +166,7 @@
   </main>
 </div>
 <section id="ranking" class="ranking oculto"></section>
-<button class="btn sec mini pantalla-completa" onclick="document.documentElement.requestFullscreen?.()">⛶ Pantalla completa</button>
+<button class="btn sec mini pantalla-completa" onclick="document.documentElement.requestFullscreen?.()">Pantalla completa</button>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -207,8 +207,8 @@ async function refrescar() {
     if ($("#foco").dataset.id !== firma) {
       $("#foco").dataset.id = firma;
       $("#foco").innerHTML = abiertos.length
-        ? `<div class="espera">🗳️ Votación abierta para <b>${abiertos.length}</b> proyectos. ¡Ingresa y califica!</div>`
-        : `<div class="espera">⏳ Esperando la próxima exposición…<br><small style="opacity:.7">Mientras tanto, escanea el código QR y regístrate.</small></div>`;
+        ? `<div class="espera">Votación abierta para <b>${abiertos.length}</b> proyectos. ¡Ingresa y califica!</div>`
+        : `<div class="espera">Esperando la próxima exposición…<br><small style="opacity:.7">Mientras tanto, escanea el código QR y regístrate.</small></div>`;
     }
   }
   $("#grid").innerHTML = d.proyectos.map(p => `<div class="mini-proy ${p.estado}"><b>${esc(p.nombre)}</b><span>${p.estado === "abierto" ? "● " : p.estado === "cerrado" ? "✓ " : ""}${p.votos} votos</span></div>`).join("")
@@ -219,15 +219,15 @@ async function refrescar() {
   $("#ranking").classList.toggle("oculto", !d.mostrar_resultados);
   if (d.mostrar_resultados && firma !== firmaRanking) {
     firmaRanking = firma;
-    const max = d.escala, med = ["🥇", "🥈", "🥉"];
+    const max = d.escala;
     $("#ranking").innerHTML = `<div class="cabeza-rank">
       <span class="logo-gco apilado claro">
         <span class="marca"><b>GCO</b><small>Equipo Corporativo</small></span>
         <span class="puntos-gco" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </span>
-      <h1>🏆 Resultados</h1><p class="sub">${esc(d.titulo)} · ${d.participantes} participantes · ${d.total_votos} votos</p></div>` +
+      <h1>Resultados</h1><p class="sub">${esc(d.titulo)} · ${d.participantes} participantes · ${d.total_votos} votos</p></div>` +
       (d.ranking.length ? d.ranking.map((r, i) => `<div class="fila-rank" style="animation-delay:${(d.ranking.length - i) * .35}s">
-        <div class="pos">${med[r.puesto - 1] || r.puesto}</div>
+        <div class="pos">${r.puesto}°</div>
         <div class="bar"><div class="relleno" data-w="${r.promedio / max * 100}"></div>
         <div class="nom">${esc(r.nombre)}<small>${esc(r.equipo)}</small></div>
         <div class="pts">${r.promedio} <small>/ ${max} · ${r.votos} votos</small></div></div></div>`).join("")

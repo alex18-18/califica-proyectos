@@ -105,8 +105,8 @@
       </span>
       <span class="sep"></span>
       <span class="titulo" id="tTitulo"></span>
-      <a class="btn mini" href="/pantalla" target="_blank">🖥️ Pantalla proyector</a>
-      <a class="btn sec mini" href="/api/admin/exportar.csv">⬇️ Exportar Excel</a>
+      <a class="btn mini" href="/pantalla" target="_blank">Pantalla proyector</a>
+      <a class="btn sec mini" href="/api/admin/exportar.csv">Exportar Excel</a>
     </div>
   </div>
 
@@ -121,7 +121,7 @@
         <p class="suave peq">Escanea el código con la cámara del celular</p>
         <img id="qr" alt="Código QR">
         <div class="enlace" id="enlace"></div>
-        <button class="btn sec mini" id="btnCopiar">📋 Copiar enlace</button>
+        <button class="btn sec mini" id="btnCopiar">Copiar enlace</button>
       </div>
       <div class="tarjeta">
         <label class="interruptor"><input type="checkbox" id="chkResultados"> Mostrar ranking en el proyector</label>
@@ -275,7 +275,7 @@ async function cargar() {
 
 function pintarProyectos() {
   const res = Object.fromEntries(E.resultados.map(r => [r.id, r]));
-  if (!E.proyectos.length) { $("#listaProy").innerHTML = `<div class="vacio">Aún no hay proyectos. Agrega el primero arriba ☝️<br><small>Puedes agregar más en cualquier momento, incluso durante el evento.</small></div>`; return; }
+  if (!E.proyectos.length) { $("#listaProy").innerHTML = `<div class="vacio">Aún no hay proyectos. Agrega el primero arriba.<br><small>Puedes agregar más en cualquier momento, incluso durante el evento.</small></div>`; return; }
   $("#listaProy").innerHTML = E.proyectos.map((p, i) => {
     const r = res[p.id] || {}, chip = {pendiente: `<span class="chip">Pendiente</span>`, abierto: `<span class="chip abierto">Votación abierta</span>`, cerrado: `<span class="chip cerrado">Cerrado</span>`}[p.estado];
     const bt = p.estado === "abierto"
@@ -286,8 +286,8 @@ function pintarProyectos() {
     return `<div class="proy ${p.estado}">
       <div class="orden"><button onclick="mover('${p.id}','arriba')" title="Subir">▲</button><button onclick="mover('${p.id}','abajo')" title="Bajar">▼</button></div>
       <div class="info"><b>${i + 1}. ${esc(p.nombre)}</b>
-        <div class="meta">${chip}<span>🗳️ ${r.votos || 0} de ${E.votantes.length} votos</span>${r.promedio != null ? `<span>⭐ ${r.promedio} / ${E.config.escala}</span>` : ""}${p.equipo ? `<span>👥 ${esc(p.equipo)}</span>` : ""}</div></div>
-      <div class="bts">${bt}<button class="icono" title="Editar" onclick="editar('${p.id}')">✏️</button><button class="icono" title="Eliminar" onclick="eliminar('${p.id}')">🗑️</button></div>
+        <div class="meta">${chip}<span>${r.votos || 0} de ${E.votantes.length} votos</span>${r.promedio != null ? `<span>Promedio ${r.promedio} / ${E.config.escala}</span>` : ""}${p.equipo ? `<span>· ${esc(p.equipo)}</span>` : ""}</div></div>
+      <div class="bts">${bt}<button class="btn sec mini" title="Editar" onclick="editar('${p.id}')">Editar</button><button class="icono" title="Eliminar" onclick="eliminar('${p.id}')">✕</button></div>
     </div>`;
   }).join("");
 }
@@ -297,7 +297,7 @@ function pintarResultados() {
   if (!filas.length) { $("#tablaRes").innerHTML = `<tr><td class="vacio">Sin proyectos todavía.</td></tr>`; return; }
   $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th><th>Promedio</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
     filas.map(r => `<tr>
-      <td class="num">${r.puesto ? (["🥇","🥈","🥉"][r.puesto - 1] ? `<span class="medalla">${["🥇","🥈","🥉"][r.puesto - 1]}</span>` : r.puesto) : "–"}</td>
+      <td class="num">${r.puesto ? `<b>${r.puesto}°</b>` : "–"}</td>
       <td><b>${esc(r.nombre)}</b><br><small class="suave">${esc(r.equipo)}</small></td>
       <td class="num">${r.votos}</td>
       <td><b>${r.promedio ?? "–"}</b>${r.promedio != null ? `<div class="barrita"><div style="width:${r.promedio / esc5 * 100}%"></div></div>` : ""}</td>

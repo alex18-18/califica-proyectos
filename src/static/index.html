@@ -176,7 +176,7 @@
       <h4>Comentario para el equipo <span class="suave peq" style="font-weight:500">(opcional)</span></h4>
       <textarea id="comentario" maxlength="300" placeholder="¿Qué destacas de esta propuesta? ¿Qué podrían mejorar?"></textarea>
     </div>
-    <p class="nota">🔒 Tu calificación es definitiva y no se podrá modificar después de enviarla.</p>
+    <p class="nota">Tu calificación es definitiva y no se podrá modificar después de enviarla.</p>
     <button id="btnEnviar" class="btn ancho" disabled>Califica todos los criterios</button>
   </section>
 
@@ -231,7 +231,7 @@ async function refrescar() {
     if (vista !== "vRegistro") mostrar("vRegistro");
     return;
   }
-  $("#quien").textContent = "👤 " + estado.votante; $("#quien").classList.remove("oculto");
+  $("#quien").textContent = estado.votante; $("#quien").classList.remove("oculto");
   if (vista === "vRegistro" || vista === "") mostrar("vLista");
   if (vista === "vLista") pintarLista();
   if (vista === "vCalificar") {
@@ -257,7 +257,7 @@ function pintarLista() {
   pendientes.forEach(p => { if (!avisados.has(p.id)) { avisados.add(p.id); if (navigator.vibrate) navigator.vibrate(120); } });
 
   if (!ps.length) {
-    $("#lista").innerHTML = `<div class="vacio"><span class="emoji">⏳</span>El organizador aún no ha publicado los proyectos.<br>Esta página se actualiza automáticamente.</div>`;
+    $("#lista").innerHTML = `<div class="vacio">El organizador aún no ha publicado los proyectos.<br>Esta página se actualiza automáticamente.</div>`;
     return;
   }
   $("#lista").innerHTML = ps.map((p, i) => {
@@ -269,7 +269,7 @@ function pintarLista() {
       <div class="num">${i + 1}</div>
       <div class="txt"><b>${esc(p.nombre)}</b><span>${esc(p.equipo || " ")}</span></div>${chip}</div>`;
   }).join("");
-  if (ps.every(p => p.votado)) $("#ahora").innerHTML = `<div class="vacio"><span class="emoji">🎉</span><b>¡Calificaste todos los proyectos!</b><br>Gracias por tu participación.</div>`;
+  if (ps.every(p => p.votado)) $("#ahora").innerHTML = `<div class="vacio"><b>¡Calificaste todos los proyectos!</b><br>Gracias por tu participación.</div>`;
 }
 
 function abrir(id) {
