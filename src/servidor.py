@@ -204,6 +204,11 @@ class Manejador(BaseHTTPRequestHandler):
         return bool(t and SESIONES_ADMIN.get(t, 0) > time.time())
 
     # -- verbos --
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+
     def do_GET(self):
         self.atender("GET")
 
@@ -509,29 +514,40 @@ class Manejador(BaseHTTPRequestHandler):
         crit = D["config"]["criterios"]
         nombres = {t: v["nombre"] for t, v in D["votantes"].items()}
         nproy = {p["id"]: p["nombre"] for p in D["proyectos"]}
+        orden_proy = {r["id"]: i for i, r in enumerate(sorted(todos, key=lambda r: (r.get("puesto") or 999)))}
+        fmt = lambda x: f"{x:.2f}" if x is not None else ""
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";")
-        w.writerow(["RESUMEN"])
-        w.writerow(["Puesto", "Proyecto", "Equipo", "Votos", "Promedio general",
+        w.writerow(["RESUMEN POR PROYECTO (RANKING)"])
+        w.writerow(["Puesto", "Proyecto", "Equipo", "Total Votos", "Promedio Final",
                     "Votos Jurados", "Promedio Jurados", "Votos Público", "Promedio Público"] +
-                   [c["nombre"] for c in crit])
+                   [f"Prom. {c['nombre']}" for c in crit])
         orden = sorted(todos, key=lambda r: (r.get("puesto") or 999))
         for r in orden:
             w.writerow([r.get("puesto", "-"), r["nombre"], r["equipo"], r["votos"],
-                        str(r["promedio"] or "").replace(".", ","),
-                        r.get("votos_jurados", 0),
-                        str(r.get("promedio_jurados") or "").replace(".", ","),
-                        r.get("votos_publico", 0),
-                        str(r.get("promedio_publico") or "").replace(".", ",")] +
-                       [str(r["por_criterio"].get(c["id"]) or "").replace(".", ",") for c in crit])
+                        fmt(r["promedio"]),
+                        r.get("votos_jurados", 0), fmt(r.get("promedio_jurados")),
+                        r.get("votos_publico", 0), fmt(r.get("promedio_publico"))] +
+                       [fmt(r["por_criterio"].get(c["id"])) for c in crit])
         w.writerow([])
-        w.writerow(["DETALLE DE VOTOS"])
-        w.writerow(["Fecha", "Votante", "Rol", "Proyecto"] + [c["nombre"] for c in crit] + ["Comentario"])
-        for v in D["votos"]:
+        w.writerow(["DETALLE DE CADA VOTO (AGRUPADO POR PROYECTO)"])
+        w.writerow(["Proyecto", "Rol", "Votante"] + [c["nombre"] for c in crit] +
+                   ["Promedio de este voto", "Comentario", "Fecha"])
+        votos_ord = sorted(
+            D["votos"],
+            key=lambda v: (
+                orden_proy.get(v["proyecto"], 999),
+                0 if D["votantes"].get(v["votante"], {}).get("rol") == "jurado" else 1,
+                v["fecha"],
+            ),
+        )
+        for v in votos_ord:
             rol_txt = "Jurado" if D["votantes"].get(v["votante"], {}).get("rol") == "jurado" else "Público"
-            w.writerow([time.strftime("%Y-%m-%d %H:%M", time.localtime(v["fecha"])),
-                        nombres.get(v["votante"], "?"), rol_txt, nproy.get(v["proyecto"], "?")] +
-                       [v["puntajes"].get(c["id"], "") for c in crit] + [v["comentario"]])
+            prom_voto = sum(v["puntajes"].values()) / len(v["puntajes"]) if v["puntajes"] else None
+            w.writerow([nproy.get(v["proyecto"], "?"), rol_txt, nombres.get(v["votante"], "?")] +
+                       [v["puntajes"].get(c["id"], "") for c in crit] +
+                       [fmt(prom_voto), v["comentario"],
+                        time.strftime("%Y-%m-%d %H:%M", time.localtime(v["fecha"]))])
         nombre = "resultados-" + time.strftime("%Y%m%d-%H%M") + ".csv"
         self.enviar("\ufeff" + buf.getvalue(), "text/csv; charset=utf-8",
                     extra={"Content-Disposition": f'attachment; filename="{nombre}"'})
@@ -578,8 +594,8 @@ def main():
     print(f"   Enlace para votar (mismo Wi-Fi):  http://{ip}:{PUERTO}/")
     print(f"   Panel del organizador:            http://localhost:{PUERTO}/admin")
     print(f"   Pantalla para proyector:          http://localhost:{PUERTO}/pantalla")
-    print(f"   PIN del organizador:              {D['pin']}")
-    print("  ==============================================\n")
+    print(f"   PIN del organizador:              {D['pin']}", flush=True)
+    print("  ==============================================\n", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
