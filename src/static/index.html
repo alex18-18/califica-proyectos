@@ -42,6 +42,32 @@
   .paso:nth-child(2) b { background: var(--amarillo); color: #3d2a00; }
   .paso:nth-child(3) b { background: var(--coral); }
 
+  /* selector asistente / jurado */
+  .modo-rol {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--fondo); padding: 5px; border-radius: 12px; margin-bottom: 16px;
+    border: 1px solid var(--linea);
+  }
+  .modo-rol button {
+    border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .9rem;
+    padding: .65em .8em; border-radius: 9px; cursor: pointer; color: var(--suave);
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .modo-rol button.on { background: #fff; color: var(--oscuro); box-shadow: 0 1px 4px rgba(23,26,43,.1); }
+  .modo-rol button.on[data-rol="jurado"] { background: var(--amarillo-claro); color: #734c00; }
+  .lista-jurados { display: grid; gap: 8px; margin-bottom: 14px; }
+  .btn-jurado {
+    width: 100%; text-align: left; font: inherit; font-weight: 600; padding: 12px 14px;
+    border-radius: 11px; border: 1.5px solid var(--linea); background: #fff; color: var(--tinta);
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    transition: border-color .15s, background .15s;
+  }
+  .btn-jurado:hover { border-color: #d6dce8; background: #fafbfd; }
+  .btn-jurado.sel { border-color: var(--amarillo); background: var(--amarillo-claro); color: #5c3d00; }
+  .btn-jurado .tag { font-size: .74rem; font-weight: 700; color: var(--suave); }
+  .btn-jurado.sel .tag { color: #734c00; }
+  .btn-jurado.usado { opacity: .6; }
+
   /* lista */
   .saludo h2 { font-size: 1.4rem; margin-bottom: 4px; color: var(--oscuro); }
   .progreso { height: 8px; background: #e8eaf2; border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
@@ -147,12 +173,23 @@
       <div class="paso"><b>2</b><span>Cuando un equipo termine de exponer, califícalo.</span></div>
       <div class="paso"><b>3</b><span>Solo se permite un voto por persona en cada proyecto.</span></div>
     </div>
-    <form id="fRegistro" class="tarjeta" autocomplete="off">
-      <label class="campo" for="nombre">Nombre completo</label>
-      <input id="nombre" type="text" maxlength="40" placeholder="Ej. Laura Martínez" required>
-      <div style="height:14px"></div>
-      <button class="btn ancho" type="submit">Ingresar a calificar →</button>
-    </form>
+    <div class="tarjeta">
+      <div class="modo-rol" id="modoRol">
+        <button type="button" data-rol="votante" class="on">Asistente</button>
+        <button type="button" data-rol="jurado">Jurado</button>
+      </div>
+      <form id="fRegistro" autocomplete="off">
+        <label class="campo" for="nombre">Nombre completo</label>
+        <input id="nombre" type="text" maxlength="40" placeholder="Ej. Laura Martínez" required>
+        <div style="height:14px"></div>
+        <button class="btn ancho" type="submit">Ingresar a calificar →</button>
+      </form>
+      <form id="fJurado" class="oculto" autocomplete="off">
+        <label class="campo">Selecciona tu nombre de jurado</label>
+        <div id="listaJurados" class="lista-jurados"></div>
+        <button id="btnEntrarJurado" class="btn ancho" type="submit" disabled>Selecciona tu nombre</button>
+      </form>
+    </div>
   </section>
 
   <!-- Lista de proyectos -->
@@ -200,7 +237,8 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let token = localStorage.getItem("califica_token") || "";
-let estado = null, vista = "", actual = null, puntajes = {}, avisados = new Set();
+let estado = null, vista = "", actual = null, puntajes = {}, avisados = new Set(), juradoSel = "";
+const norm = t => String(t ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
 
 function aviso(msg, error) {
   const a = $("#aviso"); a.textContent = msg; a.className = error ? "ver error" : "ver";
@@ -228,10 +266,13 @@ async function refrescar() {
   if (!estado.votante) {
     if (token) { localStorage.removeItem("califica_token"); token = ""; }
     $("#quien").classList.add("oculto");
+    pintarJurados();
     if (vista !== "vRegistro") mostrar("vRegistro");
     return;
   }
-  $("#quien").textContent = estado.votante; $("#quien").classList.remove("oculto");
+  const esJurado = estado.rol === "jurado";
+  $("#quien").textContent = (esJurado ? "Jurado · " : "") + estado.votante;
+  $("#quien").className = "chip" + (esJurado ? " jurado" : "");
   if (vista === "vRegistro" || vista === "") mostrar("vLista");
   if (vista === "vLista") pintarLista();
   if (vista === "vCalificar") {
@@ -307,15 +348,54 @@ function validar() {
   b.textContent = faltan ? `Faltan ${faltan} criterio${faltan > 1 ? "s" : ""} por calificar` : "Enviar calificación ✓";
 }
 
+function pintarJurados() {
+  const lista = estado?.jurados || [];
+  const activos = new Set(estado?.jurados_activos || []);
+  $("#modoRol").classList.toggle("oculto", !lista.length);
+  if (!lista.length) return;
+  $("#listaJurados").innerHTML = lista.map(j => {
+    const ocupado = activos.has(norm(j)), sel = juradoSel === j;
+    return `<button type="button" class="btn-jurado ${sel ? "sel" : ""} ${ocupado ? "usado" : ""}" data-j="${esc(j)}">
+      <span>${esc(j)}</span>
+      <span class="tag">${ocupado ? "Ya ingresó" : (sel ? "Seleccionado" : "Jurado")}</span>
+    </button>`;
+  }).join("");
+  $("#listaJurados").querySelectorAll("button").forEach(b => b.onclick = () => {
+    juradoSel = b.dataset.j;
+    pintarJurados();
+    $("#btnEntrarJurado").disabled = false;
+    $("#btnEntrarJurado").textContent = "Ingresar como jurado →";
+  });
+}
+
+$("#modoRol").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const esJ = b.dataset.rol === "jurado";
+  $("#modoRol").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  $("#fRegistro").classList.toggle("oculto", esJ);
+  $("#fJurado").classList.toggle("oculto", !esJ);
+  if (esJ) pintarJurados();
+};
+
 $("#fRegistro").onsubmit = async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button"); btn.disabled = true;
   try {
-    const r = await api("/api/unirse", {nombre: $("#nombre").value, token});
+    const r = await api("/api/unirse", {nombre: $("#nombre").value, rol: "votante", token});
     token = r.token; localStorage.setItem("califica_token", token);
     mostrar("vLista"); await refrescar();
   } catch (err) { aviso(err.message, true); }
   btn.disabled = false;
+};
+$("#fJurado").onsubmit = async e => {
+  e.preventDefault();
+  if (!juradoSel) return;
+  const btn = $("#btnEntrarJurado"); btn.disabled = true;
+  try {
+    const r = await api("/api/unirse", {nombre: juradoSel, rol: "jurado", token});
+    token = r.token; localStorage.setItem("califica_token", token);
+    mostrar("vLista"); await refrescar();
+  } catch (err) { aviso(err.message, true); btn.disabled = false; }
 };
 $("#btnEnviar").onclick = async () => {
   const b = $("#btnEnviar"); b.disabled = true; b.textContent = "Enviando…";

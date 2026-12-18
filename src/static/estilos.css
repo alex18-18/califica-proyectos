@@ -94,6 +94,7 @@ label.campo { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 .
 }
 .chip.cerrado { background: #eff1f6; color: #83889b; }
 .chip.ok { background: var(--lima-claro); color: var(--lima-osc); }
+.chip.jurado { background: var(--amarillo-claro); color: #734c00; border: 1px solid #f5d678; }
 @keyframes latido { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
 
 /* ---------- avisos ---------- */

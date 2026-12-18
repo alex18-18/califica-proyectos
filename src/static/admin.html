@@ -62,6 +62,7 @@
   .tabla-scroll { overflow-x: auto; border-radius: var(--radio); }
 
   .coment { background: #fff; border-radius: 12px; padding: 13px 15px; border: 1px solid var(--linea); border-left: 3px solid var(--azul); box-shadow: var(--sombra); margin-bottom: 10px; }
+  .coment.jurado { border-left-color: var(--amarillo); background: #fffdf5; }
   .coment small { color: var(--suave); }
   .crit-fila { display: flex; gap: 8px; margin-bottom: 8px; }
   .interruptor { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; margin: 8px 0; font-size: .92rem; }
@@ -184,6 +185,9 @@
           <label class="campo">Criterios a evaluar</label>
           <div id="aCriterios"></div>
           <button type="button" class="btn sec mini" id="btnAddCrit">+ Agregar criterio</button>
+          <div style="height:14px"></div>
+          <label class="campo" for="aJurados">Jurados predeterminados <span class="suave peq" style="font-weight:500">(uno por línea)</span></label>
+          <textarea id="aJurados" rows="4" placeholder="Carlos Serna&#10;Maria Elena Molina&#10;Jorge Herrera"></textarea>
           <label class="interruptor" style="margin-top:14px"><input type="checkbox" id="aComentario"> Permitir comentarios para los equipos</label>
           <div style="height:10px"></div>
           <button class="btn">Guardar cambios</button>
@@ -295,25 +299,29 @@ function pintarResultados() {
   const c = E.config.criterios, esc5 = E.config.escala;
   const filas = [...E.ranking, ...E.resultados.filter(r => !r.votos)];
   if (!filas.length) { $("#tablaRes").innerHTML = `<tr><td class="vacio">Sin proyectos todavía.</td></tr>`; return; }
-  $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th><th>Promedio</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
+  $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th><th>Promedio</th><th class="num">Jurados</th><th class="num">Público</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
     filas.map(r => `<tr>
       <td class="num">${r.puesto ? `<b>${r.puesto}°</b>` : "–"}</td>
       <td><b>${esc(r.nombre)}</b><br><small class="suave">${esc(r.equipo)}</small></td>
       <td class="num">${r.votos}</td>
       <td><b>${r.promedio ?? "–"}</b>${r.promedio != null ? `<div class="barrita"><div style="width:${r.promedio / esc5 * 100}%"></div></div>` : ""}</td>
+      <td class="num">${r.promedio_jurados != null ? `<span class="chip jurado">${r.promedio_jurados} (${r.votos_jurados})</span>` : "–"}</td>
+      <td class="num">${r.promedio_publico != null ? `${r.promedio_publico} <small class="suave">(${r.votos_publico})</small>` : "–"}</td>
       ${c.map(x => `<td class="num">${r.por_criterio[x.id] ?? "–"}</td>`).join("")}</tr>`).join("");
 }
 function pintarParticipantes() {
   if (!E.votantes.length) { $("#tablaPart").innerHTML = `<tr><td class="vacio">Nadie se ha registrado aún. Comparte el enlace o el QR.</td></tr>`; return; }
-  $("#tablaPart").innerHTML = `<tr><th>#</th><th>Nombre</th><th class="num">Proyectos calificados</th><th>Hora de ingreso</th><th></th></tr>` +
-    E.votantes.map((v, i) => `<tr><td>${i + 1}</td><td><b>${esc(v.nombre)}</b></td><td class="num">${v.votos} / ${E.proyectos.length}</td>
+  $("#tablaPart").innerHTML = `<tr><th>#</th><th>Nombre</th><th>Rol</th><th class="num">Proyectos calificados</th><th>Hora de ingreso</th><th></th></tr>` +
+    E.votantes.map((v, i) => `<tr><td>${i + 1}</td><td><b>${esc(v.nombre)}</b></td>
+      <td>${v.rol === "jurado" ? `<span class="chip jurado">Jurado</span>` : `<span class="chip">Público</span>`}</td>
+      <td class="num">${v.votos} / ${E.proyectos.length}</td>
       <td>${new Date(v.fecha * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</td>
       <td style="text-align:right"><button class="btn rojo mini" onclick="quitar('${v.token}','${esc(v.nombre).replace(/'/g, "")}')">Quitar</button></td></tr>`).join("");
 }
 function pintarComentarios() {
   const nom = Object.fromEntries(E.proyectos.map(p => [p.id, p.nombre]));
-  $("#listaCom").innerHTML = E.comentarios.length ? E.comentarios.map(c => `<div class="coment">“${esc(c.texto)}”<br>
-    <small>Para <b>${esc(nom[c.proyecto] || "?")}</b> · de ${esc(c.autor)} · ${new Date(c.fecha * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</small></div>`).join("")
+  $("#listaCom").innerHTML = E.comentarios.length ? E.comentarios.map(c => `<div class="coment ${c.rol === "jurado" ? "jurado" : ""}">“${esc(c.texto)}”<br>
+    <small>Para <b>${esc(nom[c.proyecto] || "?")}</b> · de ${esc(c.autor)} ${c.rol === "jurado" ? `<span class="chip jurado" style="margin-left:4px">Jurado</span>` : ""} · ${new Date(c.fecha * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</small></div>`).join("")
     : `<div class="vacio">Todavía no hay comentarios.</div>`;
 }
 
@@ -361,14 +369,16 @@ function filaCrit(c = {}) {
 function cargarAjustes() {
   ajustesCargados = true;
   $("#aTitulo").value = E.config.titulo; $("#aEscala").value = E.config.escala; $("#aComentario").checked = E.config.pedir_comentario;
+  $("#aJurados").value = (E.config.jurados || []).join("\n");
   $("#aCriterios").innerHTML = ""; E.config.criterios.forEach(filaCrit);
 }
 $("#btnAddCrit").onclick = () => filaCrit();
 $("#fAjustes").onsubmit = async e => {
   e.preventDefault();
   const criterios = [...document.querySelectorAll("#aCriterios .crit-fila")].map(d => ({id: d.dataset.id, nombre: d.querySelector("input").value}));
+  const jurados = $("#aJurados").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   try {
-    await api("/api/admin/config", {titulo: $("#aTitulo").value, escala: +$("#aEscala").value, criterios, pedir_comentario: $("#aComentario").checked});
+    await api("/api/admin/config", {titulo: $("#aTitulo").value, escala: +$("#aEscala").value, criterios, jurados, pedir_comentario: $("#aComentario").checked});
     aviso("Ajustes guardados"); ajustesCargados = false; await cargar();
   } catch (err) { aviso(err.message, true); }
 };
