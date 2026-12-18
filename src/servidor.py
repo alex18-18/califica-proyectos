@@ -49,6 +49,7 @@ def datos_iniciales():
             ],
             "mostrar_resultados": False,
             "pedir_comentario": True,
+            "jurados": ["Carlos Serna", "Maria Elena Molina", "Jorge Herrera"],
         },
         "proyectos": [],
         "votantes": {},
@@ -106,7 +107,7 @@ def proyecto(pid):
 
 
 def resultados():
-    """Calcula promedio por criterio y general para cada proyecto."""
+    """Calcula promedio por criterio, general y desglose jurados vs publico."""
     crit = D["config"]["criterios"]
     salida = []
     for p in D["proyectos"]:
@@ -115,11 +116,18 @@ def resultados():
         for c in crit:
             vals = [v["puntajes"][c["id"]] for v in vs if c["id"] in v["puntajes"]]
             por_crit[c["id"]] = round(sum(vals) / len(vals), 2) if vals else None
+        prom = lambda lista: round(sum(lista) / len(lista), 2) if lista else None
         generales = [sum(v["puntajes"].values()) / len(v["puntajes"]) for v in vs if v["puntajes"]]
+        jur = [sum(v["puntajes"].values()) / len(v["puntajes"]) for v in vs
+               if v["puntajes"] and D["votantes"].get(v["votante"], {}).get("rol") == "jurado"]
+        pub = [sum(v["puntajes"].values()) / len(v["puntajes"]) for v in vs
+               if v["puntajes"] and D["votantes"].get(v["votante"], {}).get("rol") != "jurado"]
         salida.append({
             "id": p["id"], "nombre": p["nombre"], "equipo": p.get("equipo", ""),
             "estado": p["estado"], "votos": len(vs),
-            "promedio": round(sum(generales) / len(generales), 2) if generales else None,
+            "promedio": prom(generales),
+            "votos_jurados": len(jur), "promedio_jurados": prom(jur),
+            "votos_publico": len(pub), "promedio_publico": prom(pub),
             "por_criterio": por_crit,
         })
     ranking = sorted([r for r in salida if r["votos"]], key=lambda r: (-r["promedio"], -r["votos"]))
@@ -271,10 +279,14 @@ class Manejador(BaseHTTPRequestHandler):
         votante = D["votantes"].get(token)
         votados = {v["proyecto"] for v in D["votos"] if v["votante"] == token}
         c = D["config"]
+        jurados_activos = [v["norm"] for v in D["votantes"].values() if v.get("rol") == "jurado"]
         return {
             "titulo": c["titulo"], "escala": c["escala"], "criterios": c["criterios"],
             "pedir_comentario": c["pedir_comentario"],
+            "jurados": c.get("jurados", []),
+            "jurados_activos": jurados_activos,
             "votante": votante["nombre"] if votante else None,
+            "rol": votante.get("rol", "votante") if votante else None,
             "proyectos": [{"id": p["id"], "nombre": p["nombre"], "equipo": p.get("equipo", ""),
                            "descripcion": p.get("descripcion", ""), "estado": p["estado"],
                            "votado": p["id"] in votados} for p in D["proyectos"]],
@@ -283,19 +295,31 @@ class Manejador(BaseHTTPRequestHandler):
     def api_post_unirse(self, b):
         token = b.get("token") or ""
         if token in D["votantes"]:
-            return {"token": token, "nombre": D["votantes"][token]["nombre"]}
+            v = D["votantes"][token]
+            return {"token": token, "nombre": v["nombre"], "rol": v.get("rol", "votante")}
+        rol = "jurado" if b.get("rol") == "jurado" else "votante"
         nombre = limpiar(b.get("nombre"), 40)
-        if len(nombre) < 2:
-            raise ErrorApi("Escribe tu nombre (mínimo 2 letras).")
-        norm = normalizar(nombre)
+        if rol == "jurado":
+            mapa = {normalizar(j): j for j in D["config"].get("jurados", [])}
+            norm = normalizar(nombre)
+            if norm not in mapa:
+                raise ErrorApi("Selecciona un jurado válido de la lista.")
+            nombre = mapa[norm]
+        else:
+            if len(nombre) < 2:
+                raise ErrorApi("Escribe tu nombre (mínimo 2 letras).")
+            norm = normalizar(nombre)
         if any(v["norm"] == norm for v in D["votantes"].values()):
-            raise ErrorApi("Ya hay alguien registrado con ese nombre. Si eres tú, entra desde el "
-                           "mismo celular que usaste antes; si no, agrega tu apellido.", 409)
+            msg = ("Ese jurado ya ingresó desde otro dispositivo. Si eres tú, entra desde el mismo celular."
+                   if rol == "jurado" else
+                   "Ya hay alguien registrado con ese nombre. Si eres tú, entra desde el "
+                   "mismo celular que usaste antes; si no, agrega tu apellido.")
+            raise ErrorApi(msg, 409)
         token = secrets.token_urlsafe(18)
-        D["votantes"][token] = {"nombre": nombre, "norm": norm, "fecha": time.time(),
+        D["votantes"][token] = {"nombre": nombre, "norm": norm, "rol": rol, "fecha": time.time(),
                                 "ip": self.client_address[0]}
         guardar()
-        return {"token": token, "nombre": nombre}
+        return {"token": token, "nombre": nombre, "rol": rol}
 
     def api_post_votar(self, b):
         token = b.get("token") or ""
@@ -360,14 +384,16 @@ class Manejador(BaseHTTPRequestHandler):
         for v in D["votos"]:
             conteo[v["votante"]] = conteo.get(v["votante"], 0) + 1
         comentarios = [{"proyecto": v["proyecto"], "autor": nombres.get(v["votante"], "?"),
+                        "rol": D["votantes"].get(v["votante"], {}).get("rol", "votante"),
                         "texto": v["comentario"], "fecha": v["fecha"]}
                        for v in D["votos"] if v["comentario"]]
         return {
             "config": D["config"], "proyectos": D["proyectos"], "resultados": todos,
             "ranking": ranking, "url": self.url_publica(),
-            "votantes": sorted([{"token": t, "nombre": v["nombre"], "votos": conteo.get(t, 0),
-                                 "fecha": v["fecha"]} for t, v in D["votantes"].items()],
-                               key=lambda x: x["fecha"]),
+            "votantes": sorted([{"token": t, "nombre": v["nombre"], "rol": v.get("rol", "votante"),
+                                 "votos": conteo.get(t, 0), "fecha": v["fecha"]}
+                                for t, v in D["votantes"].items()],
+                               key=lambda x: (0 if x["rol"] == "jurado" else 1, x["fecha"])),
             "comentarios": sorted(comentarios, key=lambda x: -x["fecha"]),
             "total_votos": len(D["votos"]),
         }
@@ -380,6 +406,14 @@ class Manejador(BaseHTTPRequestHandler):
             c["pedir_comentario"] = bool(b["pedir_comentario"])
         if "mostrar_resultados" in b:
             c["mostrar_resultados"] = bool(b["mostrar_resultados"])
+        if "jurados" in b and isinstance(b["jurados"], list):
+            vistos, lista = set(), []
+            for j in b["jurados"]:
+                nom = limpiar(j, 40)
+                if len(nom) >= 2 and normalizar(nom) not in vistos:
+                    vistos.add(normalizar(nom))
+                    lista.append(nom)
+            c["jurados"] = lista
         if "escala" in b or "criterios" in b:
             escala = int(b.get("escala", c["escala"]))
             nuevos = []
@@ -478,18 +512,25 @@ class Manejador(BaseHTTPRequestHandler):
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";")
         w.writerow(["RESUMEN"])
-        w.writerow(["Puesto", "Proyecto", "Equipo", "Votos", "Promedio general"] + [c["nombre"] for c in crit])
+        w.writerow(["Puesto", "Proyecto", "Equipo", "Votos", "Promedio general",
+                    "Votos Jurados", "Promedio Jurados", "Votos Público", "Promedio Público"] +
+                   [c["nombre"] for c in crit])
         orden = sorted(todos, key=lambda r: (r.get("puesto") or 999))
         for r in orden:
             w.writerow([r.get("puesto", "-"), r["nombre"], r["equipo"], r["votos"],
-                        str(r["promedio"] or "").replace(".", ",")] +
+                        str(r["promedio"] or "").replace(".", ","),
+                        r.get("votos_jurados", 0),
+                        str(r.get("promedio_jurados") or "").replace(".", ","),
+                        r.get("votos_publico", 0),
+                        str(r.get("promedio_publico") or "").replace(".", ",")] +
                        [str(r["por_criterio"].get(c["id"]) or "").replace(".", ",") for c in crit])
         w.writerow([])
         w.writerow(["DETALLE DE VOTOS"])
-        w.writerow(["Fecha", "Votante", "Proyecto"] + [c["nombre"] for c in crit] + ["Comentario"])
+        w.writerow(["Fecha", "Votante", "Rol", "Proyecto"] + [c["nombre"] for c in crit] + ["Comentario"])
         for v in D["votos"]:
+            rol_txt = "Jurado" if D["votantes"].get(v["votante"], {}).get("rol") == "jurado" else "Público"
             w.writerow([time.strftime("%Y-%m-%d %H:%M", time.localtime(v["fecha"])),
-                        nombres.get(v["votante"], "?"), nproy.get(v["proyecto"], "?")] +
+                        nombres.get(v["votante"], "?"), rol_txt, nproy.get(v["proyecto"], "?")] +
                        [v["puntajes"].get(c["id"], "") for c in crit] + [v["comentario"]])
         nombre = "resultados-" + time.strftime("%Y%m%d-%H%M") + ".csv"
         self.enviar("\ufeff" + buf.getvalue(), "text/csv; charset=utf-8",
