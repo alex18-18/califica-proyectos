@@ -391,14 +391,14 @@ class Manejador(BaseHTTPRequestHandler):
         comentarios = [{"proyecto": v["proyecto"], "autor": nombres.get(v["votante"], "?"),
                         "rol": D["votantes"].get(v["votante"], {}).get("rol", "votante"),
                         "texto": v["comentario"], "fecha": v["fecha"]}
-                       for v in D["votos"] if v["comentario"]]
+                    for v in D["votos"] if v["comentario"]]
         return {
             "config": D["config"], "proyectos": D["proyectos"], "resultados": todos,
             "ranking": ranking, "url": self.url_publica(),
             "votantes": sorted([{"token": t, "nombre": v["nombre"], "rol": v.get("rol", "votante"),
-                                 "votos": conteo.get(t, 0), "fecha": v["fecha"]}
+                                "votos": conteo.get(t, 0), "fecha": v["fecha"]}
                                 for t, v in D["votantes"].items()],
-                               key=lambda x: (0 if x["rol"] == "jurado" else 1, x["fecha"])),
+                            key=lambda x: (0 if x["rol"] == "jurado" else 1, x["fecha"])),
             "comentarios": sorted(comentarios, key=lambda x: -x["fecha"]),
             "total_votos": len(D["votos"]),
         }
@@ -433,7 +433,7 @@ class Manejador(BaseHTTPRequestHandler):
             cambia = escala != c["escala"] or [x["id"] for x in nuevos] != [x["id"] for x in c["criterios"]]
             if cambia and D["votos"]:
                 raise ErrorApi("Ya hay votos registrados. Para cambiar la escala o agregar/quitar "
-                               "criterios primero borra los votos (pestaña Ajustes).", 409)
+                            "criterios primero borra los votos (pestaña Ajustes).", 409)
             c["escala"], c["criterios"] = escala, nuevos
         guardar()
         return {"ok": True}
@@ -443,7 +443,7 @@ class Manejador(BaseHTTPRequestHandler):
         if not nombre:
             raise ErrorApi("El proyecto necesita un nombre.")
         datos = {"nombre": nombre, "equipo": limpiar(b.get("equipo"), 120),
-                 "descripcion": limpiar(b.get("descripcion"), 240)}
+                "descripcion": limpiar(b.get("descripcion"), 240)}
         p = proyecto(b.get("id")) if b.get("id") else None
         if p:
             p.update(datos)
@@ -520,19 +520,17 @@ class Manejador(BaseHTTPRequestHandler):
         w = csv.writer(buf, delimiter=";")
         w.writerow(["RESUMEN POR PROYECTO (RANKING)"])
         w.writerow(["Puesto", "Proyecto", "Equipo", "Total Votos", "Promedio Final",
-                    "Votos Jurados", "Promedio Jurados", "Votos Público", "Promedio Público"] +
-                   [f"Prom. {c['nombre']}" for c in crit])
+                    "Votos Jurados", "Promedio Jurados", "Votos Público", "Promedio Público"])
         orden = sorted(todos, key=lambda r: (r.get("puesto") or 999))
         for r in orden:
             w.writerow([r.get("puesto", "-"), r["nombre"], r["equipo"], r["votos"],
                         fmt(r["promedio"]),
                         r.get("votos_jurados", 0), fmt(r.get("promedio_jurados")),
-                        r.get("votos_publico", 0), fmt(r.get("promedio_publico"))] +
-                       [fmt(r["por_criterio"].get(c["id"])) for c in crit])
+                        r.get("votos_publico", 0), fmt(r.get("promedio_publico"))])
         w.writerow([])
         w.writerow(["DETALLE DE CADA VOTO (AGRUPADO POR PROYECTO)"])
         w.writerow(["Proyecto", "Rol", "Votante"] + [c["nombre"] for c in crit] +
-                   ["Promedio de este voto", "Comentario", "Fecha"])
+                ["Promedio de este voto", "Comentario", "Fecha"])
         votos_ord = sorted(
             D["votos"],
             key=lambda v: (
@@ -545,8 +543,8 @@ class Manejador(BaseHTTPRequestHandler):
             rol_txt = "Jurado" if D["votantes"].get(v["votante"], {}).get("rol") == "jurado" else "Público"
             prom_voto = sum(v["puntajes"].values()) / len(v["puntajes"]) if v["puntajes"] else None
             w.writerow([nproy.get(v["proyecto"], "?"), rol_txt, nombres.get(v["votante"], "?")] +
-                       [v["puntajes"].get(c["id"], "") for c in crit] +
-                       [fmt(prom_voto), v["comentario"],
+                    [v["puntajes"].get(c["id"], "") for c in crit] +
+                    [fmt(prom_voto), v["comentario"],
                         time.strftime("%Y-%m-%d %H:%M", time.localtime(v["fecha"]))])
         nombre = "resultados-" + time.strftime("%Y%m%d-%H%M") + ".csv"
         self.enviar("\ufeff" + buf.getvalue(), "text/csv; charset=utf-8",
