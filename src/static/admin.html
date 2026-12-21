@@ -296,17 +296,14 @@ function pintarProyectos() {
   }).join("");
 }
 function pintarResultados() {
-  const c = E.config.criterios, esc5 = E.config.escala;
+  const c = E.config.criterios;
   const filas = [...E.ranking, ...E.resultados.filter(r => !r.votos)];
   if (!filas.length) { $("#tablaRes").innerHTML = `<tr><td class="vacio">Sin proyectos todavía.</td></tr>`; return; }
-  $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th><th>Promedio</th><th class="num">Jurados</th><th class="num">Público</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
+  $("#tablaRes").innerHTML = `<tr><th class="num">#</th><th>Proyecto</th><th class="num">Votos</th>${c.map(x => `<th class="num">${esc(x.nombre)}</th>`).join("")}</tr>` +
     filas.map(r => `<tr>
       <td class="num">${r.puesto ? `<b>${r.puesto}°</b>` : "–"}</td>
       <td><b>${esc(r.nombre)}</b><br><small class="suave">${esc(r.equipo)}</small></td>
       <td class="num">${r.votos}</td>
-      <td><b>${r.promedio ?? "–"}</b>${r.promedio != null ? `<div class="barrita"><div style="width:${r.promedio / esc5 * 100}%"></div></div>` : ""}</td>
-      <td class="num">${r.promedio_jurados != null ? `<span class="chip jurado">${r.promedio_jurados} (${r.votos_jurados})</span>` : "–"}</td>
-      <td class="num">${r.promedio_publico != null ? `${r.promedio_publico} <small class="suave">(${r.votos_publico})</small>` : "–"}</td>
       ${c.map(x => `<td class="num">${r.por_criterio[x.id] ?? "–"}</td>`).join("")}</tr>`).join("");
 }
 function pintarParticipantes() {
